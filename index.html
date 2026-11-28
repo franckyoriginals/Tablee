@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tablée</title>
+<style>:root{
+  --bg:#15121f; --bg2:#1f1a2e; --panel:#241e36; --line:#3a3152; --ink:#f6efe2; --mute:#a99fbf;
+  --cream:#fff6e6; --cream2:#f3e6cc; --dark:#231a2c;
+  --go:#3ddc97; --go2:#20a870; --stop:#ff6b4a; --stop2:#c94526; --sun:#ffc83d; --sky:#58b8ff; --plum:#b07cff;
+  --r:16px;
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
+body{background:
+  radial-gradient(1200px 600px at 50% -10%, #3a2560 0%, transparent 60%),
+  radial-gradient(800px 500px at 110% 110%, #2b1a3e 0%, transparent 60%), var(--bg);
+  background-attachment:fixed; -webkit-tap-highlight-color:transparent}
+#app{max-width:1100px;margin:0 auto;padding:14px 14px 40px}
+h1,h2,h3{margin:0;font-weight:900;letter-spacing:-.02em}
+h2{font-size:18px}
+button{font:inherit}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:800;font-size:15px;color:var(--dark);background:var(--cream);
+  box-shadow:0 4px 0 var(--cream2),0 6px 14px #0006;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cream2),0 2px 6px #0006}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.big{padding:14px 22px;font-size:17px}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn.go{background:var(--go);box-shadow:0 4px 0 var(--go2),0 6px 14px #0006}
+.btn.stop{background:var(--stop);color:#fff;box-shadow:0 4px 0 var(--stop2),0 6px 14px #0006}
+.btn.nope{background:#ff3d6e;color:#fff;box-shadow:0 4px 0 #b3204a,0 6px 14px #0006;animation:pulse .6s infinite alternate}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.ghost:active{transform:none}
+.lnk{background:none;border:0;color:var(--sky);text-decoration:underline;cursor:pointer;padding:0;font-size:12px;font-weight:700}
+@keyframes pulse{to{transform:scale(1.05)}}
+input{font:inherit;font-size:18px;font-weight:700;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#120f1b;color:var(--ink);width:100%;outline:none}
+input:focus{border-color:var(--sun)}
+label{font-size:13px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+
+/* accueil */
+.home{display:flex;flex-direction:column;gap:22px;align-items:center;padding-top:20px}
+.brand{text-align:center}
+.brand h1{font-size:clamp(48px,10vw,84px);line-height:.9;background:linear-gradient(90deg,var(--sun),var(--stop),var(--plum));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{color:var(--mute);margin:10px 0 0;font-weight:600}
+.logo{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+.logo span{width:46px;height:64px;border-radius:9px;background:var(--cream);color:var(--dark);display:grid;place-items:center;font-size:26px;font-weight:900;box-shadow:0 4px 0 var(--cream2),0 8px 20px #0008}
+.logo span:nth-child(1){transform:rotate(-10deg) translateY(4px);color:#e0384b}
+.logo span:nth-child(3){transform:rotate(10deg) translateY(4px)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px;width:100%;max-width:440px;box-shadow:0 20px 50px #0007}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;font-weight:700}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.joinrow{display:flex;gap:8px}
+.joinrow input{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-size:22px}
+footer{font-size:13px;text-align:center}
+.mode.ok{color:var(--go)} .mode.bad{color:var(--stop)} .mode.wait{color:var(--mute)}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;width:100%}
+.tile{background:var(--bg2);border:2px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.tile:after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;opacity:.25}
+.t-flip:after{background:var(--sun)} .t-flipv:after{background:var(--stop)} .t-bulls:after{background:var(--sky)} .t-kittens:after{background:var(--plum)}
+.tile.pick{cursor:pointer} .tile.pick:hover{border-color:var(--mute)}
+.tile.sel{border-color:var(--sun);box-shadow:0 0 0 3px #ffc83d33}
+.te{font-size:30px} .tn{font-weight:900;font-size:18px} .tt{color:var(--mute);font-size:13px;line-height:1.35;flex:1}
+.tm{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;align-items:center;font-weight:700}
+
+/* salon */
+.lobby{display:flex;flex-direction:column;gap:16px;align-items:center}
+.lobby .panel{max-width:none}
+.sect{align-self:flex-start}
+.topbar{display:flex;align-items:center;gap:10px;width:100%;flex-wrap:wrap}
+.codebox{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--mute);font-weight:700}
+.codebox b{font-size:30px;letter-spacing:.2em;color:var(--sun)}
+.plist{display:flex;flex-wrap:wrap;gap:8px}
+.pl{background:var(--bg2);border:1px solid var(--line);padding:7px 12px;border-radius:99px;font-weight:800}
+.pl.me{border-color:var(--go)}
+.hint{color:var(--mute);font-size:13px;margin:0}
+.waiting{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:120px;text-align:center;color:var(--mute)}
+.spin{width:42px;height:42px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--sun);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* jeu commun */
+.game{display:flex;flex-direction:column;gap:12px}
+.gt{font-weight:900;font-size:18px;margin-right:auto;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game .topbar{flex-wrap:nowrap}
+.code{color:var(--sun);font-weight:900;letter-spacing:.15em}
+.banner{background:#ff6b4a22;border:1px solid var(--stop);color:#ffd0c4;padding:8px 12px;border-radius:12px;font-size:14px;font-weight:700}
+.infobar{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:13px;font-weight:700}
+.infobar b{color:var(--ink)}
+.actionbar{position:sticky;bottom:10px;z-index:5;background:#241e36f2;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center;box-shadow:0 10px 40px #000a;width:100%}
+.actionbar:empty{display:none}
+.prompt{font-weight:800;font-size:16px;text-align:center;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.prompt.wait{color:var(--mute);font-weight:700}
+.prompt.hot{color:var(--sun)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.log{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:3px;padding:0 4px}
+.log div:first-child{color:var(--ink);font-weight:700}
+.summary{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.summary table{border-collapse:collapse;min-width:260px}
+.summary td,.summary th{padding:5px 12px;text-align:left;border-bottom:1px solid var(--line)}
+.summary th{color:var(--mute);font-size:12px;text-transform:uppercase}
+.summary tr.win td{color:var(--sun);font-weight:900}
+.empty{color:var(--mute)}
+.chip{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--bg);text-transform:uppercase;letter-spacing:.04em}
+.chip.on{color:var(--go)} .chip.st{color:var(--sky)} .chip.bust{color:#fff;background:var(--stop)} .chip.sc{color:#ff8fb0} .chip.f7c{background:var(--sun);color:var(--dark)}
+
+/* cartes */
+.card{width:52px;height:74px;border-radius:9px;background:var(--cream);color:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 3px 0 var(--cream2),0 5px 12px #0007;flex:none;position:relative;user-select:none}
+.card b{font-size:26px;font-weight:900;line-height:1}
+.card i{font-style:normal;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;text-align:center;line-height:1.1;margin-top:3px;padding:0 2px}
+.card.mini{width:34px;height:48px;border-radius:7px;box-shadow:0 2px 0 var(--cream2)}
+.card.mini b{font-size:17px} .card.mini i{font-size:6px} .card.mini span{font-size:16px}
+.card.pick{cursor:pointer;transition:transform .1s}
+.card.pick:hover{transform:translateY(-4px)}
+.card.sel{outline:3px solid var(--sun);transform:translateY(-8px)}
+
+/* Tire 7 */
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.seat{background:var(--panel);border:2px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px;transition:border-color .2s}
+.seat.cur{border-color:var(--sun);box-shadow:0 0 0 4px #ffc83d22}
+.seat.bust{opacity:.6}
+.seat.bust .line .card{filter:grayscale(.8)}
+.seat.me .nm{color:var(--go)}
+.seat-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:900}
+.seat-h em{font-style:normal;color:var(--mute);font-weight:700;font-size:12px}
+.tot{font-size:22px;color:var(--sun)}
+.seat-s{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rs{margin-left:auto;font-weight:900;color:var(--go)}
+.line{display:flex;flex-wrap:wrap;gap:6px;min-height:74px;align-items:center}
+.lastdraw{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:800;color:var(--mute)}
+.f7n.v0 b{color:#8a7f99} .f7n.v1 b{color:#8b5e3c} .f7n.v2 b{color:#d6b300} .f7n.v3 b{color:#e0384b} .f7n.v4 b{color:#3a9e5c}
+.f7n.v5 b{color:#2a7fd6} .f7n.v6 b{color:#9b4fd1} .f7n.v7 b{color:#e86a1a} .f7n.v8 b{color:#1aa39a} .f7n.v9 b{color:#d43c9b}
+.f7n.v10 b{color:#5b6b1e} .f7n.v11 b{color:#384ec9} .f7n.v12 b{color:#7a3b2e} .f7n.v13 b{color:#0f7c4a}
+.f7n.sp{background:#2a2038;color:var(--cream);box-shadow:0 3px 0 #120d1a,0 5px 12px #0007}
+.f7n.sp b{color:var(--sun)!important}
+.f7m{background:#fff1b8} .f7m b{font-size:19px;color:#a66a00}
+.f7m.neg{background:#ffd5cc} .f7m.neg b{color:#c32f12}
+.f7a{background:linear-gradient(160deg,#e7ddff,#c9b6ff)} .f7a span{font-size:24px} .f7a i{color:#4a2c8f}
+.a-FRZ{background:linear-gradient(160deg,#dff3ff,#9fd5ff)} .a-SC{background:linear-gradient(160deg,#ffe0ea,#ffadc7)}
+
+/* Six Bœufs */
+.players{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{background:var(--panel);border:2px solid var(--line);border-radius:99px;padding:6px 12px;display:flex;gap:8px;align-items:center;font-weight:800;font-size:14px}
+.pchip.me{border-color:var(--go)}
+.pchip.ok{border-color:var(--sky)}
+.pchip.turn{border-color:var(--sun);box-shadow:0 0 0 4px #ffc83d22}
+.pchip.dead{opacity:.45;text-decoration:line-through}
+.pchip .plus{color:var(--stop)} .pchip .dot{color:var(--mute)}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;background:#0f0c18aa;border:2px solid var(--line);border-radius:var(--r);padding:8px}
+.row.pickrow{cursor:pointer;border-color:var(--sun);animation:pulse .7s infinite alternate}
+.rowcards{display:flex;gap:6px;flex:1;overflow-x:auto}
+.slot{width:52px;height:74px;border-radius:9px;border:2px dashed var(--line);flex:none}
+.slot.danger{border-color:var(--stop);background:#ff6b4a14}
+.rowsum{font-weight:900;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.take{background:var(--sun);color:var(--dark);padding:3px 8px;border-radius:8px;font-size:12px}
+.bc i{font-size:7px;letter-spacing:-1px}
+.bc.h2{background:#d9ecff} .bc.h3{background:#fff0a8} .bc.h5{background:#ffc9bd} .bc.h7{background:#e3c9ff}
+.bc.h5 b,.bc.h7 b{color:#b3123a}
+.card.flash{animation:flash 1s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 6px var(--sun)}100%{box-shadow:0 3px 0 var(--cream2)}}
+.reveal{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:6px}
+.rv{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;color:var(--mute);transition:opacity .3s}
+.rv.done{opacity:.3} .rv.now{color:var(--sun);transform:scale(1.15)}
+.hand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 0}
+.hand.small .card{width:46px;height:66px}
+
+/* Boum Minou */
+.center{display:flex;gap:24px;justify-content:center;align-items:center;padding:6px}
+.pile{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--mute)}
+.back{width:64px;height:90px;border-radius:10px;background:repeating-linear-gradient(45deg,#3b2a5c,#3b2a5c 8px,#2c1f47 8px,#2c1f47 16px);border:3px solid var(--cream);display:grid;place-items:center;font-size:28px;box-shadow:0 6px 0 #120d1a,0 10px 20px #0008}
+.kc{width:62px;height:86px}
+.kc span{font-size:28px} .kc i{font-size:8px}
+.k-BOOM{background:#2a2038;color:#ff5d5d} .k-DEF{background:#c9ffe4} .k-ATK{background:#ffd0c4} .k-SKIP{background:#d6ecff} .k-FAV{background:#ffe8b0}
+.k-SHUF{background:#e4dcff} .k-SEE{background:#f1d6ff} .k-NOPE{background:#ffc2d4}
+.pend{background:var(--panel);border:2px solid var(--sun);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;font-weight:700}
+.pend.noped{border-color:#ff3d6e}
+.cdwrap{width:100%;height:8px;background:var(--bg);border-radius:99px;overflow:hidden}
+.cd{height:100%;background:linear-gradient(90deg,var(--stop),var(--sun));width:100%}
+.see{background:#2a1f45;border:1px solid var(--plum);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px}
+.seecards{display:flex;gap:10px}
+.seei{display:flex;flex-direction:column;align-items:center;gap:2px} .seei em{font-style:normal;font-weight:900;color:var(--plum)}
+.info{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:700;color:var(--mute)}
+
+/* toast + modale */
+#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-120px);opacity:0;visibility:hidden;background:var(--cream);color:var(--dark);padding:10px 16px;border-radius:12px;font-weight:800;z-index:50;transition:transform .25s;box-shadow:0 10px 30px #000a;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+#modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+#modal.show{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;max-width:560px;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.rules{line-height:1.5;font-size:15px} .rules p{margin:0 0 10px}
+
+@media (max-width:560px){
+  #app{padding:10px 8px 30px}
+  .seats{grid-template-columns:1fr}
+  .card{width:44px;height:64px} .card b{font-size:22px}
+  .slot{width:44px;height:64px}
+  .kc{width:54px;height:76px}
+  .codebox b{font-size:24px}
+  .gt{font-size:16px}
+  .seat{padding:8px;gap:6px}
+  .line{min-height:64px}
+}
+.f7,.bulls,.kit{display:flex;flex-direction:column;gap:12px}
+
+/* options du salon */
+.optrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;align-self:flex-start;font-weight:800}
+.optrow span{color:var(--mute);margin-right:4px}
+/* Piment */
+.t-piment:after{background:#ff3d3d}
+.pim{display:flex;flex-direction:column;gap:12px}
+.mission{background:linear-gradient(135deg,#3a1a1a,#2a1630);border:2px solid #ff6b4a;border-radius:var(--r);padding:10px 14px;font-size:14px;line-height:1.4}
+.mission.ex{border-color:#ff2e4d;box-shadow:0 0 0 4px #ff2e4d22}
+.mission .mt{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#ffb3a0;margin-bottom:2px}
+.mission .mt b{color:var(--ink);font-size:15px;text-transform:none;letter-spacing:0}
+.ptable{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.pseat{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.pseat.me .nm{color:var(--go)}
+.pseat.turn{border-color:var(--sun);box-shadow:0 0 0 4px #ffc83d22}
+.pseat.won{border-color:var(--go)}
+.ps-h{display:flex;justify-content:space-between;font-weight:900;gap:6px}
+.pil{font-size:12px;letter-spacing:-2px} .pil em{font-style:normal;color:var(--mute);letter-spacing:0}
+.ps-s{font-size:13px;color:var(--mute);display:flex;gap:4px;align-items:center;flex-wrap:wrap} .ps-s b{color:var(--ink)}
+.mute{color:var(--mute);font-weight:600}
+.shown{display:flex;flex-wrap:wrap;gap:3px}
+.trick{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;min-height:96px;align-items:center;background:#0f0c18aa;border:2px dashed var(--line);border-radius:var(--r);padding:10px}
+.tc{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;color:var(--mute)}
+.tc.win .card{outline:3px solid var(--go);transform:translateY(-4px)}
+.tc.win span{color:var(--go)}
+.pc b{color:#c2410c} .pc.warm{background:#ffe7cf} .pc.warm b{color:#c2260c} .pc.hot{background:#ffd0c4} .pc.hot b{color:#a3001b}
+.pc.cursed{outline:2px dashed #7c3aed}
+.pj{background:linear-gradient(160deg,#fff3a8,#ffb86b)} .pj span{font-size:24px} .pj i{color:#7a3b00}
+.pback{background:repeating-linear-gradient(45deg,#5a1a1a,#5a1a1a 7px,#3d1212 7px,#3d1212 14px);border:2px solid var(--cream);font-size:22px;color:#fff}
+.card.dim{opacity:.35}
+.bidb{min-width:46px}
+.jvin{width:90px;padding:8px 10px;font-size:16px}
+</style></head>
+<body><div id="app"></div><div id="toast"></div><div id="modal"></div>
+<script>// ===== Commun =====
+var GAMES = {};
+var U = {
+  shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+  esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); },
+  log(S, msg) { S.log.push(msg); if (S.log.length > 7) S.log.splice(0, S.log.length - 7); },
+  // Masque les infos privées des autres joueurs
+  redact(v, me) {
+    if (!v) return v;
+    const o = Object.assign({}, v);
+    if (v.hands) { o.hands = {}; for (const k in v.hands) o.hands[k] = k === me ? v.hands[k] : (Array.isArray(v.hands[k]) ? v.hands[k].length : v.hands[k]); }
+    if (v.secret) { o.secret = {}; for (const k in v.secret) o.secret[k] = k === me ? v.secret[k] : true; }
+    if (v.priv) { o.priv = {}; if (v.priv[me]) o.priv[me] = v.priv[me]; }
+    return o;
+  },
+  // attribut data-* sûr
+  da(obj) { return `data-a="${U.esc(JSON.stringify(obj))}"`; },
+  du(obj) { return `data-u="${U.esc(JSON.stringify(obj))}"`; },
+};
+
+// ===== Tire 7 (classique) & Tire 7 : Vengeance =====
+(function () {
+  const NUMRE = /^\d+$/;
+  const num = c => NUMRE.test(c) ? +c : c === 'Z' ? 0 : c === 'U' ? 7 : c === 'L' ? 13 : null;
+  const isNum = c => num(c) !== null;
+  const isMod = c => '+x-/'.includes(c[0]);
+  const TARGET = 200;
+  const ACT = {
+    FRZ: ['❄️', 'Gel'], F3: ['🃏', 'Tire 3'], SC: ['💖', '2e chance'],
+    J1: ['☝️', 'Encore 1'], SWP: ['🔁', 'Échange'], STL: ['🫳', 'Vol'], DSC: ['🗑️', 'Défausse'], F4: ['🃏', 'Tire 4'],
+  };
+  const label = c => isNum(c) ? (c === 'Z' ? 'le Zéro' : c === 'U' ? 'le 7 maudit' : c === 'L' ? 'le 13 chanceux' : c) :
+    isMod(c) ? (c === 'x2' ? '×2' : c === '/2' ? '÷2' : c) : (ACT[c] ? ACT[c][1] : c);
+
+  function makeDeck(v) {
+    const d = [];
+    if (v === 'classic') {
+      d.push('0');
+      for (let n = 1; n <= 12; n++) for (let k = 0; k < n; k++) d.push(String(n));
+      ['+2', '+4', '+6', '+8', '+10', 'x2'].forEach(c => d.push(c));
+      for (let k = 0; k < 3; k++) d.push('FRZ', 'F3', 'SC');
+    } else {
+      const cnt = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 6, 8: 8, 9: 9, 10: 10, 11: 11, 12: 12, 13: 12 };
+      for (const n in cnt) for (let k = 0; k < cnt[n]; k++) d.push(String(n));
+      d.push('Z', 'U', 'L', '-2', '-4', '-6', '-8', '-10', '/2');
+      for (let k = 0; k < 2; k++) d.push('J1', 'SWP', 'STL', 'DSC', 'F4');
+    }
+    return U.shuffle(d);
+  }
+  const nm = (S, p) => S.names[p] || '?';
+  const veng = S => S.v === 'veng';
+  function draw(S) {
+    if (!S.deck.length) { S.deck = U.shuffle(S.disc); S.disc = []; U.log(S, 'On mélange la défausse.'); }
+    return S.deck.pop() || null;
+  }
+  function canTarget(S, p) { const st = S.pl[p].st; return veng(S) ? st !== 'bust' : st === 'active'; }
+  function dupBust(line) {
+    const cnt = {};
+    for (const c of line) { const n = num(c); if (n === null) continue; cnt[n] = (cnt[n] || 0) + 1; }
+    for (const n in cnt) { const lim = (+n === 13 && line.includes('L')) ? 2 : 1; if (cnt[n] > lim) return true; }
+    return false;
+  }
+  const nCount = line => line.filter(isNum).length;
+
+  function score(v, p, pid) {
+    if (p.st === 'bust') return 0;
+    const f7 = v.f7 === pid;
+    let s = 0;
+    for (const c of p.line) { const n = num(c); if (n !== null) s += n; }
+    if (v.v === 'classic') {
+      if (p.mods.includes('x2')) s *= 2;
+      for (const m of p.mods) if (m[0] === '+') s += +m.slice(1);
+    } else {
+      if (p.line.includes('Z') && !f7) return 0;
+      if (p.mods.includes('/2')) s = Math.floor(s / 2);
+      for (const m of p.mods) if (m[0] === '-') s -= +m.slice(1);
+      if (s < 0) s = 0;
+    }
+    if (f7) s += 15;
+    return s;
+  }
+
+  function newRound(S) {
+    const n = S.order.length;
+    for (const pid of S.order) {
+      const p = S.pl[pid];
+      if (p) { S.disc.push(...p.line, ...p.mods); if (p.sc) S.disc.push('SC'); }
+    }
+    S.pl = {};
+    S.order.forEach(pid => S.pl[pid] = { line: [], mods: [], sc: 0, st: 'active', rs: null });
+    S.round++; S.dealer = (S.dealer + 1) % n; S.phase = 'play'; S.f7 = null; S.need = null; S.last = null; S.cur = -1;
+    S.q = [{ t: 'deal', i: 0 }];
+    U.log(S, `Manche ${S.round} — ${nm(S, S.order[S.dealer])} distribue.`);
+    run(S);
+  }
+
+  function endRound(S) {
+    // remettre en défausse les cartes en attente (actions non résolues)
+    for (const t of S.q) { if (t.t === 'act') S.disc.push(t.c); if (t.t === 'flip') S.disc.push(...t.held); }
+    if (S.need && S.need.c) S.disc.push(S.need.c);
+    S.q = []; S.need = null; S.phase = 'roundEnd';
+    for (const pid of S.order) { const p = S.pl[pid]; p.rs = score(S, p, pid); S.scores[pid] += p.rs; }
+    const max = Math.max(...S.order.map(p => S.scores[p]));
+    if (max >= TARGET) { S.phase = 'gameEnd'; S.win = S.order.filter(p => S.scores[p] === max); }
+  }
+
+  function run(S) {
+    let guard = 0;
+    while (S.phase === 'play' && !S.need && guard++ < 1000) {
+      if (!S.q.length) {
+        if (!S.order.some(p => S.pl[p].st === 'active')) { endRound(S); return; }
+        S.q.push({ t: 'turn', i: S.cur + 1 }); continue;
+      }
+      exec(S, S.q.shift());
+    }
+  }
+
+  function addNum(S, pid, c) {
+    const p = S.pl[pid];
+    if (c === 'U') {
+      S.disc.push(...p.line, ...p.mods); p.line = ['U']; p.mods = [];
+      U.log(S, `😈 7 maudit ! ${nm(S, pid)} perd toutes ses autres cartes.`); return;
+    }
+    p.line.push(c);
+    if (dupBust(p.line)) {
+      if (!veng(S) && p.sc) { p.sc = 0; p.line.pop(); S.disc.push(c, 'SC'); U.log(S, `💖 ${nm(S, pid)} utilise sa 2e chance.`); return; }
+      p.st = 'bust'; U.log(S, `💥 ${nm(S, pid)} saute avec un ${num(c)} !`); return;
+    }
+    checkF7(S, pid);
+  }
+  function checkF7(S, pid) {
+    const p = S.pl[pid];
+    if (S.phase === 'play' && p.st !== 'bust' && nCount(p.line) >= 7) {
+      S.f7 = pid; U.log(S, `🎉 ${nm(S, pid)} fait TIRE 7 ! (+15)`); endRound(S);
+    }
+  }
+  // carte reçue via Vol / Échange
+  function gain(S, pid, c) {
+    const p = S.pl[pid];
+    if (!isNum(c)) { p.mods.push(c); return; }
+    if (c === 'U') { S.disc.push(...p.line, ...p.mods); p.line = ['U']; p.mods = []; return; }
+    p.line.push(c);
+    if (dupBust(p.line)) { p.st = 'bust'; U.log(S, `💥 ${nm(S, pid)} saute !`); return; }
+    checkF7(S, pid);
+  }
+
+  function giveSC(S, pid, c) {
+    const p = S.pl[pid];
+    if (!p.sc && p.st !== 'bust') { p.sc = 1; U.log(S, `💖 ${nm(S, pid)} garde une 2e chance.`); return; }
+    const opts = S.order.filter(o => o !== pid && S.pl[o].st === 'active' && !S.pl[o].sc);
+    if (!opts.length) { S.disc.push(c); return; }
+    if (opts.length === 1) { S.pl[opts[0]].sc = 1; U.log(S, `💖 ${nm(S, pid)} donne sa 2e chance à ${nm(S, opts[0])}.`); return; }
+    S.need = { pid, k: 'sc', c, opts };
+  }
+
+  function receive(S, pid, c, src) {
+    if (isNum(c)) { addNum(S, pid, c); return; }
+    if (isMod(c)) {
+      if (!veng(S)) { S.pl[pid].mods.push(c); return; }
+      S.q.unshift({ t: 'act', pid, c }); return;
+    }
+    if (c === 'SC') { giveSC(S, pid, c); return; }
+    const tasks = [{ t: 'act', pid, c }];
+    if (src === 'j1') tasks.push({ t: 'stay', pid });
+    S.q.unshift(...tasks);
+  }
+
+  function exec(S, t) {
+    const n = S.order.length;
+    switch (t.t) {
+      case 'deal': {
+        if (t.i >= n) { S.q.unshift({ t: 'turn', i: S.dealer + 1 }); return; }
+        const pid = S.order[(S.dealer + 1 + t.i) % n];
+        const tasks = [];
+        if (S.pl[pid].st === 'active') tasks.push({ t: 'give', pid, src: 'deal' });
+        tasks.push({ t: 'deal', i: t.i + 1 });
+        S.q.unshift(...tasks); return;
+      }
+      case 'turn': {
+        for (let k = 0; k < n; k++) {
+          const idx = (t.i + k) % n, pid = S.order[idx];
+          if (S.pl[pid].st === 'active') { S.cur = idx; S.need = { pid, k: 'hs' }; return; }
+        }
+        S.q = []; return;
+      }
+      case 'give': {
+        const p = S.pl[t.pid]; if (p.st === 'bust') return;
+        const c = draw(S); if (!c) return;
+        S.last = { pid: t.pid, c };
+        U.log(S, `${nm(S, t.pid)} retourne ${label(c)}.`);
+        receive(S, t.pid, c, t.src); return;
+      }
+      case 'flip': {
+        const p = S.pl[t.pid];
+        if (p.st === 'bust') { S.disc.push(...t.held); return; }
+        if (t.left <= 0) { S.q.unshift(...t.held.map(c => ({ t: 'act', pid: t.pid, c }))); return; }
+        const c = draw(S);
+        if (!c) { S.q.unshift(...t.held.map(x => ({ t: 'act', pid: t.pid, c: x }))); return; }
+        S.last = { pid: t.pid, c };
+        U.log(S, `${nm(S, t.pid)} retourne ${label(c)}.`);
+        if (isNum(c)) addNum(S, t.pid, c);
+        else if (c === 'SC') giveSC(S, t.pid, c);
+        else if (isMod(c) && !veng(S)) p.mods.push(c);
+        else t.held.push(c);
+        if (S.phase !== 'play' || p.st === 'bust') { S.disc.push(...t.held); return; }
+        S.q.unshift({ t: 'flip', pid: t.pid, left: t.left - 1, held: t.held });
+        return;
+      }
+      case 'act': resolveAct(S, t.pid, t.c); return;
+      case 'stay':
+        if (S.pl[t.pid].st === 'active') { S.pl[t.pid].st = 'stayed'; U.log(S, `${nm(S, t.pid)} doit s'arrêter.`); }
+        return;
+    }
+  }
+
+  const hasCards = (S, o) => S.pl[o].line.length + S.pl[o].mods.length > 0;
+  function resolveAct(S, pid, c) {
+    if (S.phase !== 'play' || S.pl[pid].st === 'bust') { S.disc.push(c); return; }
+    const tg = S.order.filter(o => canTarget(S, o));
+    if (['FRZ', 'F3', 'F4', 'J1'].includes(c) || isMod(c)) {
+      if (!tg.length) { S.disc.push(c); return; }
+      if (tg.length === 1) { applyAct(S, pid, c, tg[0]); return; }
+      S.need = { pid, k: 'tgt', c, opts: tg }; return;
+    }
+    let ok = false;
+    if (c === 'STL') ok = tg.some(x => x !== pid && hasCards(S, x));
+    if (c === 'DSC') ok = tg.some(x => hasCards(S, x));
+    if (c === 'SWP') ok = tg.filter(x => hasCards(S, x)).length >= 2;
+    if (!ok) { S.disc.push(c); U.log(S, `${label(c)} : aucune cible possible.`); return; }
+    S.need = { pid, k: { STL: 'steal', DSC: 'disc', SWP: 'swap' }[c], c };
+  }
+
+  function applyAct(S, pid, c, to) {
+    const a = nm(S, pid), b = nm(S, to);
+    if (isMod(c)) { S.pl[to].mods.push(c); U.log(S, `${a} colle ${label(c)} à ${to === pid ? 'soi-même' : b}.`); return; }
+    S.disc.push(c);
+    if (c === 'FRZ') { S.pl[to].st = 'stayed'; U.log(S, `❄️ ${a} gèle ${b}.`); }
+    else if (c === 'F3' || c === 'F4') { U.log(S, `🃏 ${a} force ${b} à tirer ${c === 'F3' ? 3 : 4} cartes.`); S.q.unshift({ t: 'flip', pid: to, left: c === 'F3' ? 3 : 4, held: [] }); }
+    else if (c === 'J1') { U.log(S, `☝️ ${a} force ${b} à tirer une carte.`); S.q.unshift({ t: 'give', pid: to, src: 'j1' }); }
+  }
+
+  function validRef(S, r) {
+    if (!r || typeof r !== 'object' || !S.pl[r.p] || S.pl[r.p].st === 'bust') return false;
+    if (r.z !== 'line' && r.z !== 'mods') return false;
+    const arr = S.pl[r.p][r.z];
+    return Number.isInteger(r.i) && r.i >= 0 && r.i < arr.length;
+  }
+
+  function act(S, pid, a) {
+    if (a.k === 'next') { if (S.phase !== 'roundEnd') return 'Pas maintenant'; newRound(S); return null; }
+    const nd = S.need;
+    if (S.phase !== 'play' || !nd || nd.pid !== pid) return "Ce n'est pas à toi de jouer";
+    switch (a.k) {
+      case 'hit':
+        if (nd.k !== 'hs') return 'Action impossible';
+        S.need = null; S.q.unshift({ t: 'give', pid, src: 'hit' }, { t: 'turn', i: S.cur + 1 }); break;
+      case 'stay':
+        if (nd.k !== 'hs') return 'Action impossible';
+        S.pl[pid].st = 'stayed'; U.log(S, `✋ ${nm(S, pid)} s'arrête à ${score(S, S.pl[pid], pid)}.`);
+        S.need = null; S.q.unshift({ t: 'turn', i: S.cur + 1 }); break;
+      case 'tgt':
+        if (nd.k !== 'tgt' || !nd.opts.includes(a.to)) return 'Cible invalide';
+        S.need = null; applyAct(S, pid, nd.c, a.to); break;
+      case 'sc':
+        if (nd.k !== 'sc' || !nd.opts.includes(a.to)) return 'Cible invalide';
+        S.need = null; S.pl[a.to].sc = 1; U.log(S, `💖 ${nm(S, pid)} donne sa 2e chance à ${nm(S, a.to)}.`); break;
+      case 'steal': {
+        if (nd.k !== 'steal' || !validRef(S, a.r) || a.r.p === pid) return 'Carte invalide';
+        S.need = null; const c = S.pl[a.r.p][a.r.z].splice(a.r.i, 1)[0];
+        S.disc.push('STL'); U.log(S, `🫳 ${nm(S, pid)} vole ${label(c)} à ${nm(S, a.r.p)}.`);
+        gain(S, pid, c); break;
+      }
+      case 'disc': {
+        if (nd.k !== 'disc' || !validRef(S, a.r)) return 'Carte invalide';
+        S.need = null; const c = S.pl[a.r.p][a.r.z].splice(a.r.i, 1)[0];
+        S.disc.push(c, 'DSC'); U.log(S, `🗑️ ${nm(S, pid)} défausse ${label(c)} de ${nm(S, a.r.p)}.`); break;
+      }
+      case 'swap': {
+        if (nd.k !== 'swap' || !validRef(S, a.a) || !validRef(S, a.b) || a.a.p === a.b.p) return 'Choisis 2 cartes chez 2 joueurs différents';
+        S.need = null;
+        const ca = S.pl[a.a.p][a.a.z].splice(a.a.i, 1)[0];
+        const cb = S.pl[a.b.p][a.b.z].splice(a.b.i, 1)[0];
+        S.disc.push('SWP'); U.log(S, `🔁 ${nm(S, pid)} échange ${label(ca)} (${nm(S, a.a.p)}) et ${label(cb)} (${nm(S, a.b.p)}).`);
+        gain(S, a.a.p, cb);
+        if (S.phase === 'play') gain(S, a.b.p, ca); else S.disc.push(ca);
+        break;
+      }
+      default: return 'Action inconnue';
+    }
+    run(S); return null;
+  }
+
+  // ---------- rendu ----------
+  function cardHtml(c, cls = '', attrs = '') {
+    const n = num(c);
+    if (n !== null) {
+      const sub = c === 'Z' ? 'zéro' : c === 'U' ? 'maudit' : c === 'L' ? 'chanceux' : '';
+      return `<div class="card f7n v${n}${sub ? ' sp' : ''} ${cls}" ${attrs}><b>${n}</b>${sub ? `<i>${sub}</i>` : ''}</div>`;
+    }
+    if (isMod(c)) return `<div class="card f7m${'-/'.includes(c[0]) ? ' neg' : ''} ${cls}" ${attrs}><b>${label(c)}</b></div>`;
+    const A = ACT[c] || ['?', c];
+    return `<div class="card f7a a-${c} ${cls}" ${attrs}><span>${A[0]}</span><i>${A[1]}</i></div>`;
+  }
+  const ST = { active: ['en jeu', 'on'], stayed: ['arrêté·e', 'st'], bust: ['sauté', 'bust'] };
+
+  function render(v, me, ui) {
+    const E = U.esc, N = p => E(v.names[p] || '?');
+    const nd = v.need, mine = nd && nd.pid === me;
+    const picking = mine && ['swap', 'steal', 'disc'].includes(nd.k);
+    let h = `<div class="f7 ${v.v}"><div class="infobar"><span>Manche <b>${v.round}</b></span><span>Pioche <b>${v.deckN}</b></span><span>Premier à <b>200</b></span></div>`;
+    if (v.last && v.phase === 'play') h += `<div class="lastdraw">${N(v.last.pid)} a retourné ${cardHtml(v.last.c, 'mini')}</div>`;
+    h += '<div class="seats">';
+    for (const pid of v.order) {
+      const p = v.pl[pid], st = ST[p.st];
+      const isCur = nd && nd.pid === pid;
+      const canPick = picking && p.st !== 'bust' && !(nd.k === 'steal' && pid === me);
+      const cards = [...p.line.map((c, i) => ({ c, z: 'line', i })), ...p.mods.map((c, i) => ({ c, z: 'mods', i }))];
+      h += `<div class="seat ${st[1]}${isCur ? ' cur' : ''}${pid === me ? ' me' : ''}">
+        <div class="seat-h"><span class="nm">${N(pid)}${pid === me ? ' <em>(toi)</em>' : ''}${v.order[v.dealer] === pid ? ' <span title="donneur">🎴</span>' : ''}</span><span class="tot">${v.scores[pid]}</span></div>
+        <div class="seat-s"><span class="chip ${st[1]}">${st[0]}</span>${p.sc ? '<span class="chip sc">💖 2e chance</span>' : ''}${v.f7 === pid ? '<span class="chip f7c">TIRE 7 !</span>' : ''}<span class="rs">${p.st === 'bust' ? '0' : '+' + score(v, p, pid)}</span></div>
+        <div class="line">${cards.map(x => {
+          const ref = { p: pid, z: x.z, i: x.i };
+          const sel = ui.sel && ui.sel.p === pid && ui.sel.z === x.z && ui.sel.i === x.i;
+          return cardHtml(x.c, (canPick ? 'pick' : '') + (sel ? ' sel' : ''), canPick ? U.du({ pick: ref }) : '');
+        }).join('') || '<span class="empty">—</span>'}</div></div>`;
+    }
+    h += '</div>';
+    // barre d'action
+    let bar = '';
+    if (v.phase === 'play' && nd) {
+      if (mine) {
+        if (nd.k === 'hs') {
+          const p = v.pl[me];
+          bar = `<div class="prompt">À toi ! Ta manche vaut <b>${score(v, p, me)}</b> pts.</div>
+          <div class="btns"><button class="btn go big" ${U.da({ k: 'hit' })}>Tirer une carte</button><button class="btn stop big" ${U.da({ k: 'stay' })}>Je m'arrête</button></div>`;
+        } else if (nd.k === 'tgt' || nd.k === 'sc') {
+          bar = `<div class="prompt">${cardHtml(nd.c, 'mini')} ${nd.k === 'sc' ? 'À qui donner ta 2e chance ?' : 'Sur qui ?'}</div><div class="btns">${nd.opts.map(o => `<button class="btn" ${U.da({ k: nd.k, to: o })}>${N(o)}${o === me ? ' (toi)' : ''}</button>`).join('')}</div>`;
+        } else if (nd.k === 'swap') {
+          bar = `<div class="prompt">${cardHtml(nd.c, 'mini')} ${ui.sel ? 'Choisis maintenant la 2e carte (autre joueur).' : 'Clique 2 cartes chez 2 joueurs différents pour les échanger.'}</div>${ui.sel ? `<div class="btns"><button class="btn ghost" ${U.du({ cancel: 1 })}>Annuler la sélection</button></div>` : ''}`;
+        } else if (nd.k === 'steal') bar = `<div class="prompt">${cardHtml(nd.c, 'mini')} Clique la carte que tu veux voler.</div>`;
+        else if (nd.k === 'disc') bar = `<div class="prompt">${cardHtml(nd.c, 'mini')} Clique la carte à défausser.</div>`;
+      } else {
+        const what = { hs: 'réfléchit…', tgt: 'choisit une cible…', sc: 'donne sa 2e chance…', swap: 'prépare un échange…', steal: 'choisit quoi voler…', disc: 'choisit quoi défausser…' }[nd.k];
+        bar = `<div class="prompt wait"><b>${N(nd.pid)}</b> ${what}</div>`;
+      }
+    }
+    if (v.phase === 'roundEnd' || v.phase === 'gameEnd') {
+      const rows = [...v.order].sort((a, b) => v.scores[b] - v.scores[a]).map(p => `<tr${v.win && v.win.includes(p) ? ' class="win"' : ''}><td>${N(p)}</td><td>+${v.pl[p].rs}</td><td><b>${v.scores[p]}</b></td></tr>`).join('');
+      bar = `<div class="summary"><h3>${v.phase === 'gameEnd' ? `🏆 ${v.win.map(N).join(' & ')} gagne !` : `Fin de la manche ${v.round}`}</h3>
+        <table><tr><th>Joueur</th><th>Manche</th><th>Total</th></tr>${rows}</table>
+        ${v.phase === 'roundEnd' && v.order.includes(me) ? `<button class="btn go big" ${U.da({ k: 'next' })}>Manche suivante</button>` : ''}</div>`;
+    }
+    h += `<div class="actionbar">${bar}</div>`;
+    h += `<div class="log">${v.log.slice().reverse().map(l => `<div>${E(l)}</div>`).join('')}</div></div>`;
+    return h;
+  }
+
+  function onUi(ui, p, v, me, sendG) {
+    if (p.cancel) { ui.sel = null; return; }
+    if (!p.pick || !v.need || v.need.pid !== me) return;
+    const k = v.need.k;
+    if (k === 'steal') sendG({ k: 'steal', r: p.pick });
+    else if (k === 'disc') sendG({ k: 'disc', r: p.pick });
+    else if (k === 'swap') {
+      if (!ui.sel || ui.sel.p === p.pick.p) ui.sel = p.pick;
+      else { sendG({ k: 'swap', a: ui.sel, b: p.pick }); ui.sel = null; }
+    }
+  }
+
+  function make(variant) {
+    return {
+      id: variant === 'classic' ? 'flip' : 'flipv',
+      name: variant === 'classic' ? 'Tire 7' : 'Tire 7 : Vengeance',
+      emoji: variant === 'classic' ? '7️⃣' : '😈',
+      tag: variant === 'classic' ? 'Stop ou encore — sans tirer deux fois le même nombre.' : 'Tire 7 en version méchante : vols, échanges, malus.',
+      min: 2, max: 18,
+      init(players) {
+        const S = { v: variant, order: players.map(p => p.pid), names: {}, scores: {}, round: 0, dealer: 0, deck: makeDeck(variant), disc: [], pl: {}, phase: 'play', q: [], need: null, f7: null, cur: -1, last: null, log: [], win: null };
+        players.forEach(p => { S.names[p.pid] = p.n; S.scores[p.pid] = 0; });
+        S.dealer = Math.floor(Math.random() * players.length) - 1;
+        if (S.dealer < 0) S.dealer = players.length - 1;
+        newRound(S); return S;
+      },
+      act,
+      view(S) {
+        return { v: S.v, order: S.order, names: S.names, scores: S.scores, round: S.round, dealer: S.dealer, deckN: S.deck.length, pl: S.pl, phase: S.phase, need: S.need, cur: S.cur, f7: S.f7, last: S.last, log: S.log, win: S.win };
+      },
+      render, onUi,
+      _t: { score, dupBust, num, isMod, makeDeck },
+      rules: variant === 'classic' ? `
+<p><b>But :</b> être le premier à 200 points.</p>
+<p>À ton tour : <b>Tirer</b> une carte ou <b>t'arrêter</b> pour encaisser. Si tu tires un nombre que tu as déjà, tu <b>sautes</b> et ta manche vaut 0.</p>
+<p>Le paquet : un 0, un 1, deux 2… douze 12. Plus les cartes bonus <b>+2 à +10</b> et <b>×2</b> (double tes nombres).</p>
+<p><b>7 nombres différents = TIRE 7</b> : +15 points et la manche s'arrête net pour tout le monde.</p>
+<p><b>Cartes action</b> (tu choisis la cible) :<br>❄️ <b>Gel</b> : la cible encaisse et sort de la manche.<br>🃏 <b>Tire 3</b> : la cible tire 3 cartes d'affilée.<br>💖 <b>2e chance</b> : annule ton prochain doublon. Une seule à la fois ; sinon tu la donnes.</p>` : `
+<p><b>But :</b> premier à 200, mais tout le monde peut te pourrir la manche.</p>
+<p>Même principe : <b>Tirer</b> ou <b>t'arrêter</b>, un doublon = tu sautes. Le paquet monte jusqu'à 13 (douze 13 !).</p>
+<p><b>Nombres spéciaux :</b> <b>Zéro</b> : ta manche vaut 0 sauf si tu fais Tire 7. <b>7 maudit</b> : tu perds toutes tes autres cartes. <b>13 chanceux</b> : tu peux avoir un deuxième 13 sans sauter.</p>
+<p><b>Malus</b> (−2 à −10, ÷2) : tu les colles à qui tu veux (même un joueur arrêté). Score minimum 0.</p>
+<p><b>Actions :</b> ☝️ <b>Encore 1</b> : la cible tire 1 carte. 🔁 <b>Échange</b> : échange 2 cartes visibles entre 2 joueurs. 🫳 <b>Vol</b> : prends une carte chez un autre. 🗑️ <b>Défausse</b> : fais jeter une carte. 🃏 <b>Tire 4</b> : la cible tire 4 cartes.</p>
+<p>Règle maison : une carte reçue par Vol/Échange qui crée un doublon fait sauter.</p>`,
+    };
+  }
+  GAMES.flip = make('classic');
+  GAMES.flipv = make('veng');
+})();
+
+// ===== Six Bœufs (6 qui prend) =====
+(function () {
+  const heads = c => c === 55 ? 7 : c % 11 === 0 ? 5 : c % 10 === 0 ? 3 : c % 5 === 0 ? 2 : 1;
+  const LIMIT = 66;
+  const nm = (S, p) => S.names[p] || '?';
+  const last = r => r[r.length - 1];
+
+  function newRound(S) {
+    const d = U.shuffle(Array.from({ length: 104 }, (_, i) => i + 1));
+    S.rows = [[d.pop()], [d.pop()], [d.pop()], [d.pop()]];
+    S.order.forEach(p => { S.hands[p] = d.splice(-10).sort((a, b) => a - b); S.taken[p] = []; });
+    S.chosen = {}; S.phase = 'choose'; S.reveal = []; S.ri = 0; S.need = null; S.round++; S.hl = null;
+    U.log(S, `Manche ${S.round} : 10 cartes chacun.`);
+  }
+  function take(S, pid, i) {
+    const row = S.rows[i];
+    S.taken[pid].push(...row);
+    const h = row.reduce((s, c) => s + heads(c), 0);
+    U.log(S, `🐮 ${nm(S, pid)} ramasse ${row.length} carte${row.length > 1 ? 's' : ''} (${h} tête${h > 1 ? 's' : ''}).`);
+  }
+  function endRound(S) {
+    for (const p of S.order) S.scores[p] += S.taken[p].reduce((s, c) => s + heads(c), 0);
+    S.phase = 'roundEnd';
+    const max = Math.max(...S.order.map(p => S.scores[p]));
+    if (max >= LIMIT) {
+      const min = Math.min(...S.order.map(p => S.scores[p]));
+      S.phase = 'gameEnd'; S.win = S.order.filter(p => S.scores[p] === min);
+    }
+  }
+  function step(S, now) {
+    if (S.ri >= S.reveal.length) {
+      S.reveal = []; S.hl = null;
+      if (S.order.every(p => !S.hands[p].length)) endRound(S); else S.phase = 'choose';
+      return;
+    }
+    const { pid, c } = S.reveal[S.ri];
+    let best = -1;
+    S.rows.forEach((r, i) => { if (last(r) < c && (best < 0 || last(r) > last(S.rows[best]))) best = i; });
+    if (best < 0) { S.phase = 'row'; S.need = { pid, c }; U.log(S, `${nm(S, pid)} (${c}) doit choisir une rangée à ramasser.`); return; }
+    if (S.rows[best].length >= 5) { take(S, pid, best); S.rows[best] = [c]; }
+    else S.rows[best].push(c);
+    S.hl = { row: best, c };
+    S.ri++; S.nextAt = now + 1100;
+  }
+
+  GAMES.bulls = {
+    id: 'bulls', name: 'Six Bœufs', emoji: '🐮', tag: 'Tout le monde joue en même temps. Évite de poser la 6e carte !',
+    min: 2, max: 10,
+    init(players) {
+      const S = { order: players.map(p => p.pid), names: {}, scores: {}, rows: [], hands: {}, chosen: {}, taken: {}, phase: 'choose', reveal: [], ri: 0, need: null, nextAt: 0, round: 0, log: [], win: null, hl: null };
+      players.forEach(p => { S.names[p.pid] = p.n; S.scores[p.pid] = 0; });
+      newRound(S); return S;
+    },
+    act(S, pid, a, now) {
+      now = now || Date.now();
+      if (a.k === 'play') {
+        if (S.phase !== 'choose') return 'Attends la prochaine carte';
+        const c = a.c;
+        if (!S.hands[pid] || !S.hands[pid].includes(c)) return 'Carte invalide';
+        S.chosen[pid] = c;
+        if (S.order.every(p => S.chosen[p] != null)) {
+          S.reveal = S.order.map(p => ({ pid: p, c: S.chosen[p] })).sort((x, y) => x.c - y.c);
+          S.reveal.forEach(r => { const h = S.hands[r.pid]; h.splice(h.indexOf(r.c), 1); });
+          S.chosen = {}; S.phase = 'place'; S.ri = 0; S.nextAt = now + 1500;
+        }
+        return null;
+      }
+      if (a.k === 'unplay') { if (S.phase === 'choose') delete S.chosen[pid]; return null; }
+      if (a.k === 'row') {
+        if (S.phase !== 'row' || !S.need || S.need.pid !== pid) return "Ce n'est pas à toi";
+        const i = a.i; if (!Number.isInteger(i) || i < 0 || i > 3) return 'Rangée invalide';
+        take(S, pid, i); S.rows[i] = [S.need.c]; S.hl = { row: i, c: S.need.c };
+        S.need = null; S.ri++; S.phase = 'place'; S.nextAt = now + 1100;
+        return null;
+      }
+      if (a.k === 'next') { if (S.phase !== 'roundEnd') return 'Pas maintenant'; newRound(S); return null; }
+      return 'Action inconnue';
+    },
+    tick(S, now) { if (S.phase !== 'place' || now < S.nextAt) return false; step(S, now); return true; },
+    view(S) {
+      const rh = {}; S.order.forEach(p => rh[p] = S.taken[p].reduce((s, c) => s + heads(c), 0));
+      return { order: S.order, names: S.names, scores: S.scores, rows: S.rows, hands: S.hands, secret: S.chosen, rh, phase: S.phase, reveal: S.reveal, ri: S.ri, need: S.need, round: S.round, log: S.log, win: S.win, hl: S.hl };
+    },
+    render(v, me) {
+      const E = U.esc, N = p => E(v.names[p] || '?');
+      const card = (c, cls = '', attrs = '') => `<div class="card bc h${heads(c)} ${cls}" ${attrs}><b>${c}</b><i>${'🐮'.repeat(Math.min(heads(c), 7))}</i></div>`;
+      const inG = v.order.includes(me);
+      const myPick = v.secret && typeof v.secret[me] === 'number' ? v.secret[me] : null;
+      let h = `<div class="bulls"><div class="infobar"><span>Manche <b>${v.round}</b></span><span>Perdant à <b>${LIMIT}</b> têtes</span><span>Le moins de têtes gagne</span></div>`;
+      h += '<div class="players">' + v.order.map(p => {
+        const ch = v.phase === 'choose' && v.secret && v.secret[p] != null;
+        return `<div class="pchip${p === me ? ' me' : ''}${ch ? ' ok' : ''}"><span class="nm">${N(p)}</span><span>${v.scores[p]} 🐮</span>${v.rh[p] ? `<span class="plus">+${v.rh[p]}</span>` : ''}${v.phase === 'choose' ? `<span class="dot">${ch ? '✓' : '…'}</span>` : ''}</div>`;
+      }).join('') + '</div>';
+      const pickRow = v.phase === 'row' && v.need && v.need.pid === me;
+      h += '<div class="rows">' + v.rows.map((r, i) => {
+        const sum = r.reduce((s, c) => s + heads(c), 0);
+        return `<div class="row${pickRow ? ' pickrow' : ''}" ${pickRow ? U.da({ k: 'row', i }) : ''}>
+          <div class="rowcards">${r.map(c => card(c, v.hl && v.hl.row === i && v.hl.c === c ? 'flash' : '')).join('')}${Array.from({ length: 5 - r.length }, (_, k) => `<div class="slot${r.length + k === 4 ? ' danger' : ''}"></div>`).join('')}</div>
+          <div class="rowsum">${sum} 🐮${pickRow ? '<span class="take">Prendre</span>' : ''}</div></div>`;
+      }).join('') + '</div>';
+      if (v.reveal && v.reveal.length) {
+        h += '<div class="reveal">' + v.reveal.map((r, i) => `<div class="rv${i === v.ri ? ' now' : ''}${i < v.ri ? ' done' : ''}">${card(r.c, 'mini')}<span>${N(r.pid)}</span></div>`).join('') + '</div>';
+      }
+      let bar = '';
+      if (v.phase === 'choose') bar = inG ? `<div class="prompt">${myPick != null ? `Tu joues le <b>${myPick}</b>. En attente des autres… (tu peux encore changer)` : 'Choisis une carte à jouer.'}</div>` : '<div class="prompt wait">Les joueurs choisissent…</div>';
+      else if (v.phase === 'row') bar = v.need.pid === me ? `<div class="prompt hot">Ton ${v.need.c} est plus petit que toutes les rangées : clique la rangée que tu ramasses.</div>` : `<div class="prompt wait"><b>${N(v.need.pid)}</b> choisit une rangée à ramasser…</div>`;
+      else if (v.phase === 'place') bar = '<div class="prompt wait">On pose les cartes…</div>';
+      else {
+        const rows = [...v.order].sort((a, b) => v.scores[a] - v.scores[b]).map(p => `<tr${v.win && v.win.includes(p) ? ' class="win"' : ''}><td>${N(p)}</td><td>+${v.rh[p]}</td><td><b>${v.scores[p]}</b></td></tr>`).join('');
+        bar = `<div class="summary"><h3>${v.phase === 'gameEnd' ? `🏆 ${v.win.map(N).join(' & ')} gagne !` : `Fin de la manche ${v.round}`}</h3><table><tr><th>Joueur</th><th>Manche</th><th>Total</th></tr>${rows}</table>${v.phase === 'roundEnd' && inG ? `<button class="btn go big" ${U.da({ k: 'next' })}>Manche suivante</button>` : ''}</div>`;
+      }
+      h += `<div class="actionbar">${bar}</div>`;
+      if (inG && Array.isArray(v.hands[me])) {
+        const can = v.phase === 'choose';
+        h += `<div class="hand">${v.hands[me].map(c => card(c, (can ? 'pick' : '') + (c === myPick ? ' sel' : ''), can ? U.da(c === myPick ? { k: 'unplay' } : { k: 'play', c }) : '')).join('')}</div>`;
+      }
+      h += `<div class="log">${v.log.slice().reverse().map(l => `<div>${E(l)}</div>`).join('')}</div></div>`;
+      return h;
+    },
+    onUi() {},
+    _t: { heads },
+    rules: `
+<p><b>But :</b> ramasser le moins de têtes de bœuf 🐮. La partie s'arrête quand quelqu'un atteint 66 ; le plus petit score gagne.</p>
+<p>Cartes de 1 à 104. Chaque carte vaut des têtes : 1 en général, 2 pour les finales en 5, 3 pour les dizaines, 5 pour les doubles (11, 22…), 7 pour le 55.</p>
+<p>À chaque tour, <b>tout le monde choisit une carte en secret</b>. On les révèle et on les pose de la plus petite à la plus grande.</p>
+<p>Une carte va sur la rangée dont la dernière carte est <b>la plus proche en dessous</b>. Si c'est la <b>6e carte</b> de la rangée, tu ramasses les 5 et ta carte démarre la rangée.</p>
+<p>Si ta carte est plus petite que toutes les fins de rangée, tu <b>choisis</b> une rangée à ramasser.</p>`,
+  };
+})();
+
+// ===== Boum Minou (Exploding Kittens) =====
+(function () {
+  const WIN = 3500;
+  const NAMES = { BOOM: 'Bombe Minou', DEF: 'Antibombe', ATK: 'Attaque', SKIP: 'Passe', FAV: 'Faveur', SHUF: 'Mélange', SEE: 'Voyance', NOPE: 'Non !', C1: 'Chat Poutine', C2: 'Chat Raclette', C3: 'Chat Moustache', C4: 'Chat Licorne', C5: 'Chat Patate' };
+  const ICON = { BOOM: '💣', DEF: '🧯', ATK: '⚔️', SKIP: '⏭️', FAV: '🎁', SHUF: '🔀', SEE: '🔮', NOPE: '🚫', C1: '🍟', C2: '🧀', C3: '🥸', C4: '🦄', C5: '🥔' };
+  const DESC = { BOOM: 'Explose si tu n\'as pas d\'Antibombe', DEF: 'Sauve-toi d\'une bombe', ATK: 'Finis ton tour sans piocher, le suivant joue 2 tours', SKIP: 'Finis ton tour sans piocher', FAV: 'Un joueur te donne la carte de son choix', SHUF: 'Mélange la pioche', SEE: 'Regarde les 3 cartes du dessus', NOPE: 'Annule une action', C1: 'Joue-les par paires', C2: 'Joue-les par paires', C3: 'Joue-les par paires', C4: 'Joue-les par paires', C5: 'Joue-les par paires' };
+  const nm = (S, p) => S.names[p] || '?';
+
+  function comboKind(cs) {
+    if (cs.length === 1) return ['ATK', 'SKIP', 'SHUF', 'SEE', 'FAV'].includes(cs[0]) ? cs[0] : null;
+    if (cs.includes('BOOM')) return null;
+    if (cs.length === 2 && cs[0] === cs[1]) return 'PAIR';
+    if (cs.length === 3 && cs.every(c => c === cs[0])) return 'TRIPLE';
+    if (cs.length === 5 && new Set(cs).size === 5) return 'FIVE';
+    return null;
+  }
+  const needsTarget = k => k === 'FAV' || k === 'PAIR' || k === 'TRIPLE';
+
+  function clearSee(S) { for (const p in S.priv) delete S.priv[p].see; }
+  function advance(S) {
+    const n = S.order.length;
+    for (let k = 1; k <= n; k++) { const i = (S.cur + k) % n; if (S.alive[S.order[i]]) { S.cur = i; S.turns = 1; return; } }
+  }
+  function endTurn(S) { S.turns--; if (S.turns <= 0) advance(S); }
+
+  function resolve(S) {
+    const p = S.pend; S.pend = null; S.phase = 'play';
+    if (p.nopes % 2) { U.log(S, '🚫 Action annulée !'); return; }
+    const a = nm(S, p.by), b = p.to ? nm(S, p.to) : '';
+    switch (p.kind) {
+      case 'ATK': { const rem = S.turns > 1 ? S.turns : 0; advance(S); S.turns = rem + 2; U.log(S, `⚔️ ${nm(S, S.order[S.cur])} doit jouer ${S.turns} tours !`); break; }
+      case 'SKIP': U.log(S, `⏭️ ${a} passe.`); endTurn(S); break;
+      case 'SHUF': U.shuffle(S.deck); clearSee(S); U.log(S, '🔀 La pioche est mélangée.'); break;
+      case 'SEE': S.priv[p.by] = Object.assign({}, S.priv[p.by], { see: S.deck.slice(-3).reverse() }); U.log(S, `🔮 ${a} regarde le dessus de la pioche.`); break;
+      case 'FAV':
+        if (S.hands[p.to].length) { S.phase = 'favor'; S.need = { pid: p.to, k: 'favor', to: p.by }; }
+        else U.log(S, `${b} n'a rien à donner.`);
+        break;
+      case 'PAIR': {
+        const h = S.hands[p.to];
+        if (!h.length) { U.log(S, `${b} n'a pas de carte.`); break; }
+        const c = h.splice(Math.floor(Math.random() * h.length), 1)[0];
+        S.hands[p.by].push(c); S.priv[p.by] = Object.assign({}, S.priv[p.by], { got: c });
+        U.log(S, `🐾 ${a} pique une carte au hasard à ${b}.`); break;
+      }
+      case 'TRIPLE': {
+        const h = S.hands[p.to], i = h.indexOf(p.name);
+        if (i < 0) { U.log(S, `${b} n'a pas de « ${NAMES[p.name]} ». Raté !`); break; }
+        h.splice(i, 1); S.hands[p.by].push(p.name);
+        U.log(S, `🎯 ${a} réclame « ${NAMES[p.name]} » à ${b} et l'obtient !`); break;
+      }
+      case 'FIVE':
+        if (S.disc.some(c => c !== 'BOOM')) { S.phase = 'pickdisc'; S.need = { pid: p.by, k: 'pickdisc' }; }
+        break;
+    }
+  }
+
+  GAMES.kittens = {
+    id: 'kittens', name: 'Boum Minou', emoji: '💣', tag: 'Pioche sans tomber sur la bombe. Le dernier en vie gagne.',
+    min: 2, max: 5,
+    init(players) {
+      const n = players.length, d = [];
+      const add = (c, k) => { for (let i = 0; i < k; i++) d.push(c); };
+      add('ATK', 4); add('SKIP', 4); add('FAV', 4); add('SHUF', 4); add('SEE', 5); add('NOPE', 5);
+      ['C1', 'C2', 'C3', 'C4', 'C5'].forEach(c => add(c, 4));
+      U.shuffle(d);
+      const S = { order: players.map(p => p.pid), names: {}, deck: d, disc: [], hands: {}, alive: {}, cur: Math.floor(Math.random() * n), turns: 1, phase: 'play', pend: null, need: null, priv: {}, log: [], win: null };
+      players.forEach(p => { S.names[p.pid] = p.n; S.hands[p.pid] = [...d.splice(-7), 'DEF']; S.alive[p.pid] = true; S.priv[p.pid] = {}; });
+      add('DEF', Math.min(2, 6 - n)); add('BOOM', n - 1);
+      U.shuffle(d);
+      U.log(S, `${n - 1} bombe${n > 2 ? 's' : ''} dans la pioche. ${nm(S, S.order[S.cur])} commence.`);
+      return S;
+    },
+    act(S, pid, a, now) {
+      now = now || Date.now();
+      if (S.phase === 'gameEnd') return 'Partie terminée';
+      if (!S.alive[pid]) return 'Tu as explosé 💥';
+      const h = S.hands[pid];
+      const isCur = S.order[S.cur] === pid;
+      switch (a.k) {
+        case 'nope': {
+          if (S.phase !== 'pending') return 'Rien à contrer';
+          const i = h.indexOf('NOPE'); if (i < 0) return "Tu n'as pas de Non !";
+          h.splice(i, 1); S.disc.push('NOPE'); S.pend.nopes++; S.pend.until = now + WIN;
+          U.log(S, `🚫 ${nm(S, pid)} dit NON !${S.pend.nopes % 2 ? '' : ' (Non au Non : l\'action repart)'}`);
+          return null;
+        }
+        case 'play': {
+          if (S.phase !== 'play' || !isCur) return "Ce n'est pas ton tour";
+          const cs = a.cards; if (!Array.isArray(cs) || !cs.length) return 'Aucune carte';
+          const copy = h.slice();
+          for (const c of cs) { const i = copy.indexOf(c); if (i < 0) return "Tu n'as pas ces cartes"; copy.splice(i, 1); }
+          const kind = comboKind(cs); if (!kind) return 'Combinaison invalide';
+          if (needsTarget(kind) && (!S.alive[a.to] || a.to === pid || !S.hands[a.to])) return 'Choisis un joueur en vie';
+          if (kind === 'TRIPLE' && !NAMES[a.name]) return 'Nomme une carte';
+          S.hands[pid] = copy; S.disc.push(...cs);
+          S.pend = { by: pid, kind, to: needsTarget(kind) ? a.to : null, name: kind === 'TRIPLE' ? a.name : null, cards: cs, nopes: 0, until: now + WIN };
+          S.phase = 'pending';
+          if (S.priv[pid]) { delete S.priv[pid].drew; delete S.priv[pid].got; }
+          return null;
+        }
+        case 'draw': {
+          if (S.phase !== 'play' || !isCur) return "Ce n'est pas ton tour";
+          const c = S.deck.pop(); clearSee(S);
+          if (S.priv[pid]) delete S.priv[pid].got;
+          if (c === 'BOOM') {
+            const i = h.indexOf('DEF');
+            if (i >= 0) { h.splice(i, 1); S.disc.push('DEF'); S.phase = 'defuse'; S.need = { pid, k: 'defuse' }; U.log(S, `💣 ${nm(S, pid)} pioche une Bombe… et la désamorce ! 🧯`); return null; }
+            S.alive[pid] = false; S.disc.push(...h); S.hands[pid] = [];
+            U.log(S, `💥 BOUM ! ${nm(S, pid)} explose !`);
+            const al = S.order.filter(p => S.alive[p]);
+            if (al.length <= 1) { S.phase = 'gameEnd'; S.win = al; return null; }
+            S.turns = 1; advance(S); return null;
+          }
+          h.push(c); S.priv[pid] = Object.assign({}, S.priv[pid], { drew: c });
+          U.log(S, `${nm(S, pid)} pioche une carte.`);
+          endTurn(S); return null;
+        }
+        case 'defuse': {
+          if (S.phase !== 'defuse' || S.need.pid !== pid) return "Ce n'est pas à toi";
+          let pos = a.pos;
+          if (pos === -1) pos = Math.floor(Math.random() * (S.deck.length + 1));
+          if (!Number.isInteger(pos) || pos < 0 || pos > S.deck.length) return 'Position invalide';
+          S.deck.splice(S.deck.length - pos, 0, 'BOOM'); clearSee(S);
+          S.need = null; S.phase = 'play'; U.log(S, `${nm(S, pid)} replace la bombe en secret… 🤫`);
+          endTurn(S); return null;
+        }
+        case 'give': {
+          if (S.phase !== 'favor' || S.need.pid !== pid) return "Ce n'est pas à toi";
+          const i = h.indexOf(a.c); if (i < 0) return 'Carte invalide';
+          h.splice(i, 1); S.hands[S.need.to].push(a.c);
+          S.priv[S.need.to] = Object.assign({}, S.priv[S.need.to], { got: a.c });
+          U.log(S, `🎁 ${nm(S, pid)} donne une carte à ${nm(S, S.need.to)}.`);
+          S.need = null; S.phase = 'play'; return null;
+        }
+        case 'pickdisc': {
+          if (S.phase !== 'pickdisc' || S.need.pid !== pid) return "Ce n'est pas à toi";
+          const i = a.i; if (!Number.isInteger(i) || i < 0 || i >= S.disc.length || S.disc[i] === 'BOOM') return 'Carte invalide';
+          const c = S.disc.splice(i, 1)[0]; h.push(c);
+          U.log(S, `♻️ ${nm(S, pid)} récupère « ${NAMES[c]} » dans la défausse.`);
+          S.need = null; S.phase = 'play'; return null;
+        }
+      }
+      return 'Action inconnue';
+    },
+    tick(S, now) { if (S.phase !== 'pending' || now < S.pend.until) return false; resolve(S); return true; },
+    view(S, now) {
+      now = now || Date.now();
+      const disc = S.disc.slice(-24);
+      return { order: S.order, names: S.names, deckN: S.deck.length, disc, discOff: S.disc.length - disc.length, hands: S.hands, alive: S.alive, cur: S.cur, turns: S.turns, phase: S.phase, pend: S.pend ? Object.assign({}, S.pend, { left: Math.max(0, S.pend.until - now), until: undefined }) : null, need: S.need, priv: S.priv, log: S.log, win: S.win };
+    },
+    render(v, me, ui) {
+      const E = U.esc, N = p => E(v.names[p] || '?');
+      const card = (c, cls = '', attrs = '') => `<div class="card kc k-${c} ${cls}" ${attrs} title="${E(DESC[c] || '')}"><span>${ICON[c]}</span><i>${NAMES[c]}</i></div>`;
+      const inG = v.order.includes(me), alive = inG && v.alive[me];
+      const myHand = Array.isArray(v.hands[me]) ? v.hands[me] : [];
+      const curPid = v.order[v.cur];
+      const myTurn = alive && curPid === me && v.phase === 'play';
+      if (!ui.sel) ui.sel = [];
+      ui.sel = ui.sel.filter(i => i < myHand.length);
+      let h = `<div class="kit">`;
+      h += '<div class="players">' + v.order.map(p => {
+        const n = typeof v.hands[p] === 'number' ? v.hands[p] : (v.hands[p] || []).length;
+        return `<div class="pchip${p === me ? ' me' : ''}${p === curPid && v.phase !== 'gameEnd' ? ' turn' : ''}${v.alive[p] ? '' : ' dead'}"><span class="nm">${v.alive[p] ? '' : '💀 '}${N(p)}</span><span>🂠 ${n}</span>${p === curPid && v.turns > 1 ? `<span class="plus">×${v.turns}</span>` : ''}</div>`;
+      }).join('') + '</div>';
+      // centre
+      const top = v.disc[v.disc.length - 1];
+      h += `<div class="center"><div class="pile deck"><div class="back">🐱</div><span>${v.deckN} cartes</span></div>
+        <div class="pile">${top ? card(top) : '<div class="slot"></div>'}<span>Défausse</span></div></div>`;
+      if (v.pend) {
+        const p = v.pend;
+        const what = { ATK: 'Attaque', SKIP: 'Passe', SHUF: 'Mélange', SEE: 'Voyance', FAV: `Faveur sur ${p.to ? N(p.to) : ''}`, PAIR: `Paire → vole ${p.to ? N(p.to) : ''}`, TRIPLE: `Brelan → réclame « ${NAMES[p.name] || ''} » à ${p.to ? N(p.to) : ''}`, FIVE: '5 différentes → fouille la défausse' }[p.kind];
+        const canNope = alive && myHand.includes('NOPE');
+        h += `<div class="pend${p.nopes % 2 ? ' noped' : ''}"><div><b>${N(p.by)}</b> joue <b>${what}</b>${p.nopes ? ` — ${p.nopes % 2 ? '🚫 contré' : '✅ contre-contré'} (${p.nopes})` : ''}</div>
+          <div class="cdwrap"><div class="cd" data-left="${p.left}" data-total="${WIN}"></div></div>
+          ${canNope ? `<button class="btn nope big" ${U.da({ k: 'nope' })}>🚫 NON !</button>` : ''}</div>`;
+      }
+      const pv = v.priv && v.priv[me];
+      if (pv && pv.see) h += `<div class="see"><b>🔮 Dessus de la pioche</b> (1 = prochaine carte)<div class="seecards">${pv.see.map((c, i) => `<div class="seei"><em>${i + 1}</em>${card(c, 'mini')}</div>`).join('')}</div></div>`;
+      if (pv && pv.got) h += `<div class="info">Tu as reçu ${card(pv.got, 'mini')}</div>`;
+      else if (pv && pv.drew) h += `<div class="info">Tu as pioché ${card(pv.drew, 'mini')}</div>`;
+      // barre d'action
+      let bar = '';
+      const sel = ui.sel.map(i => myHand[i]);
+      if (v.phase === 'gameEnd') bar = `<div class="summary"><h3>🏆 ${v.win.map(N).join(' & ')} survit et gagne !</h3></div>`;
+      else if (!inG) bar = '<div class="prompt wait">Tu regardes la partie.</div>';
+      else if (!alive) bar = '<div class="prompt wait">💀 Tu as explosé. Regarde les autres souffrir.</div>';
+      else if (v.phase === 'defuse' && v.need.pid === me) {
+        const opts = [[0, 'Tout en haut'], [1, '2e'], [2, '3e'], [3, '4e'], [4, '5e']].filter(o => o[0] <= v.deckN);
+        bar = `<div class="prompt hot">🧯 Où remettre la bombe dans la pioche (${v.deckN} cartes) ?</div><div class="btns">${opts.map(o => `<button class="btn" ${U.da({ k: 'defuse', pos: o[0] })}>${o[1]}</button>`).join('')}<button class="btn" ${U.da({ k: 'defuse', pos: v.deckN })}>Tout en bas</button><button class="btn go" ${U.da({ k: 'defuse', pos: -1 })}>Au hasard</button></div>`;
+      } else if (v.phase === 'favor' && v.need.pid === me) {
+        bar = `<div class="prompt hot">🎁 Clique la carte que tu donnes à ${N(v.need.to)}.</div>`;
+      } else if (v.phase === 'pickdisc' && v.need.pid === me) {
+        bar = `<div class="prompt hot">♻️ Choisis une carte dans la défausse :</div><div class="hand small">${v.disc.map((c, i) => c === 'BOOM' ? '' : card(c, 'pick', U.da({ k: 'pickdisc', i: i + v.discOff }))).join('')}</div>`;
+      } else if (myTurn) {
+        const kind = sel.length ? comboKind(sel) : null;
+        let play = '';
+        if (sel.length && !kind) play = '<div class="hint">Combinaison invalide : 1 carte action, une paire, un brelan ou 5 différentes.</div>';
+        else if (kind) {
+          const others = v.order.filter(p => p !== me && v.alive[p]);
+          if (kind === 'TRIPLE' && !ui.tname) play = `<div class="hint">Brelan : quelle carte réclames-tu ?</div><div class="btns">${Object.keys(NAMES).filter(k => k !== 'BOOM').map(k => `<button class="btn sm" ${U.du({ tname: k })}>${ICON[k]} ${NAMES[k]}</button>`).join('')}</div>`;
+          else if (needsTarget(kind)) play = `<div class="hint">${kind === 'TRIPLE' ? `Réclamer ${ICON[ui.tname]} ${NAMES[ui.tname]} à :` : 'Cible :'}</div><div class="btns">${others.map(p => `<button class="btn go" ${U.du({ play: 1, to: p })}>${N(p)}</button>`).join('')}</div>`;
+          else play = `<div class="btns"><button class="btn go" ${U.du({ play: 1 })}>Jouer ${sel.length > 1 ? 'la combinaison' : NAMES[sel[0]]}</button></div>`;
+        }
+        bar = `<div class="prompt">À toi${v.turns > 1 ? ` (encore ${v.turns} tours)` : ''} ! Joue des cartes si tu veux, puis pioche.</div>${play}<div class="btns"><button class="btn stop big" ${U.da({ k: 'draw' })}>Piocher et finir le tour</button></div>`;
+      } else {
+        const w = v.need ? v.need.pid : curPid;
+        const what = v.phase === 'defuse' ? 'replace la bombe…' : v.phase === 'favor' ? 'choisit une carte à donner…' : v.phase === 'pickdisc' ? 'fouille la défausse…' : v.phase === 'pending' ? '' : 'joue…';
+        bar = what ? `<div class="prompt wait"><b>${N(w)}</b> ${what}</div>` : '';
+      }
+      h += `<div class="actionbar">${bar}</div>`;
+      if (inG && alive) {
+        const giving = v.phase === 'favor' && v.need.pid === me;
+        h += `<div class="hand">${myHand.map((c, i) => {
+          if (giving) return card(c, 'pick', U.da({ k: 'give', c }));
+          const selectable = myTurn && c !== 'DEF' && c !== 'NOPE';
+          return card(c, (selectable ? 'pick' : '') + (ui.sel.includes(i) ? ' sel' : ''), selectable ? U.du({ tog: i }) : '');
+        }).join('')}</div>`;
+      }
+      h += `<div class="log">${v.log.slice().reverse().map(l => `<div>${E(l)}</div>`).join('')}</div></div>`;
+      return h;
+    },
+    onUi(ui, p, v, me, sendG) {
+      if (!ui.sel) ui.sel = [];
+      if (p.tog !== undefined) {
+        const i = ui.sel.indexOf(p.tog);
+        if (i >= 0) ui.sel.splice(i, 1); else ui.sel.push(p.tog);
+        ui.tname = null; return;
+      }
+      if (p.tname) { ui.tname = p.tname; return; }
+      if (p.play) {
+        const hand = v.hands[me] || [];
+        sendG({ k: 'play', cards: ui.sel.map(i => hand[i]), to: p.to, name: ui.tname });
+        ui.sel = []; ui.tname = null;
+      }
+    },
+    _t: { comboKind },
+    rules: `
+<p><b>But :</b> ne pas exploser. Le dernier joueur en vie gagne.</p>
+<p>La pioche contient des <b>Bombes Minou 💣</b> (une de moins que de joueurs). Chacun commence avec 8 cartes dont un <b>Antibombe 🧯</b>.</p>
+<p>À ton tour : joue autant de cartes que tu veux (ou aucune), puis <b>pioche</b> pour finir ton tour. Pioche une bombe sans Antibombe = 💥 éliminé. Avec une Antibombe, tu la remets où tu veux dans la pioche, en secret.</p>
+<p>⚔️ <b>Attaque</b> : fin de tour sans piocher, le suivant joue 2 tours (ça se cumule). ⏭️ <b>Passe</b> : fin de tour sans piocher. 🎁 <b>Faveur</b> : un joueur te donne la carte de son choix. 🔀 <b>Mélange</b>. 🔮 <b>Voyance</b> : regarde les 3 cartes du dessus.</p>
+<p>🚫 <b>Non !</b> : annule n'importe quelle action (sauf bombe/Antibombe), à tout moment pendant le compte à rebours, même pas à ton tour. On peut dire Non à un Non.</p>
+<p><b>Combos :</b> une <b>paire</b> de cartes identiques = vole une carte au hasard. Un <b>brelan</b> = réclame une carte précise. <b>5 cartes différentes</b> = prends une carte dans la défausse.</p>`,
+  };
+})();
+
+// ===== Piment (Pili Pili) =====
+(function () {
+  const LIMIT = 7;
+  const nm = (S, p) => S.names[p] || '?';
+  const DIRN = d => d > 0 ? 'gauche' : 'droite';
+  const MISSIONS = {
+    PASSX: { n: 'Passe-passe', ex: 0, d: m => `Après les paris, chacun donne ${m.x} carte${m.x > 1 ? 's' : ''} à son voisin de ${DIRN(m.dir)}.` },
+    PASSALL: { n: 'Grand échange', ex: 0, d: m => `Après les paris, chacun donne toute sa main à son voisin de ${DIRN(m.dir)}.` },
+    NOBET: { n: 'Pari interdit', ex: 0, d: m => `Interdit de parier ${m.v}.` },
+    FRONT: { n: 'Sur le front', ex: 0, d: () => 'Tu paries sans voir ta main… mais tu vois celle des autres. Tu découvres la tienne après les paris.' },
+    DRAW1: { n: 'Carte bonus', ex: 0, d: () => 'Après les paris, chacun pioche une carte de plus au hasard.' },
+    OPEN: { n: 'Cartes sur table', ex: 0, d: () => 'Après les paris, toutes les mains sont visibles.' },
+    BLIND: { n: 'Pari à l\'aveugle', ex: 0, d: () => 'Tout le monde parie avant de voir ses cartes.' },
+    REFUND: { n: 'Rafraîchissement', ex: 0, d: () => 'Pari réussi : tu enlèves autant de piments que ton pari.' },
+    SIMUL: { n: 'Tous ensemble', ex: 0, d: () => 'À chaque pli, tout le monde choisit sa carte en même temps.' },
+    REVERSE: { n: 'Monde à l\'envers', ex: 1, d: () => 'Valeurs inversées : la plus PETITE carte gagne le pli.' },
+    FLASH: { n: 'Coup d\'œil', ex: 1, d: () => '3 secondes pour regarder ta main avant de parier. Tu la revois après les paris.' },
+    FIRSTLAST: { n: 'Premier et dernier', ex: 1, d: () => 'Gagner le premier ou le dernier pli coûte 1 piment.' },
+    ALLBLIND: { n: 'Mémoire de poisson', ex: 1, d: () => '3 secondes pour mémoriser ta main, puis tu paries ET tu joues à l\'aveugle.' },
+    NOCOPY: { n: 'Pas de copieur', ex: 1, d: () => 'Interdit de parier la même chose que le joueur précédent.' },
+    LINK: { n: 'Lié pour le pire', ex: 1, d: () => 'Après les paris, choisis un joueur : tu prendras aussi ses piments.' },
+    EXTREME: { n: 'Tout ou rien', ex: 1, d: () => 'Tu dois toujours jouer ta plus haute ou ta plus basse carte (le Joker reste libre).' },
+    CURSED: { n: 'Numéros maudits', ex: 1, d: m => `Gagner un pli contenant le ${m.nums.join(', le ')} coûte 1 piment.` },
+    SWAP: { n: 'Troc', ex: 1, d: () => 'Quand tu gagnes un pli, tu échanges une carte avec le joueur de ton choix (chacun choisit la carte qu\'il donne).' },
+  };
+  const STD = Object.keys(MISSIONS).filter(k => !MISSIONS[k].ex), EXP = Object.keys(MISSIONS).filter(k => MISSIONS[k].ex);
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+  function buildMdeck(opt) { return U.shuffle(opt === 'std' ? [...STD, ...STD] : [...STD, ...STD, ...EXP]); }
+  function genMission(id) {
+    const m = { id, cards: ri(3, 7) };
+    if (id === 'PASSX') { m.x = ri(1, 2); m.dir = Math.random() < .5 ? 1 : -1; }
+    if (id === 'PASSALL') m.dir = Math.random() < .5 ? 1 : -1;
+    if (id === 'NOBET') m.v = ri(0, 1);
+    if (id === 'CURSED') { const s = new Set(); while (s.size < 3) s.add(ri(1, 55)); m.nums = [...s].sort((a, b) => a - b); }
+    return m;
+  }
+  const mid = S => S.mission ? S.mission.id : null;
+  const sortHand = h => h.sort((a, b) => (a === 'J' ? 99 : a) - (b === 'J' ? 99 : b));
+  const np = S => S.order.length;
+  const bidder = S => S.order[(S.dealer + S.bidK) % np(S)];
+  const player = S => S.order[(S.lead + S.turnK) % np(S)];
+
+  function newRound(S, now) {
+    const n = np(S);
+    S.round++; S.dealer = (S.dealer + 1) % n;
+    S.mission = null;
+    if (S.opt !== 'none') { if (!S.mdeck.length) S.mdeck = buildMdeck(S.opt); S.mission = genMission(S.mdeck.pop()); }
+    const cap = Math.floor(56 / n) - (mid(S) === 'DRAW1' ? 1 : 0);
+    S.nc = Math.max(1, Math.min(S.mission ? S.mission.cards : 5, cap));
+    const deck = U.shuffle([...Array.from({ length: 55 }, (_, i) => i + 1), 'J']);
+    S.order.forEach(p => { S.hands[p] = deck.splice(-S.nc); if (mid(S) !== 'ALLBLIND') sortHand(S.hands[p]); S.won[p] = 0; });
+    S.rest = deck;
+    S.bids = {}; S.bidK = 0; S.phase = 'bid'; S.trick = []; S.tn = 0; S.extra = {}; S.links = {}; S.passSel = {}; S.simul = {};
+    S.need = null; S.lastPen = null; S.lastWin = null;
+    S.flashUntil = (mid(S) === 'FLASH' || mid(S) === 'ALLBLIND') ? now + 3000 : 0; S.flashDone = !S.flashUntil;
+    U.log(S, `Manche ${S.round} : ${S.nc} carte${S.nc > 1 ? 's' : ''} chacun${S.mission ? ` — mission « ${MISSIONS[mid(S)].n} »` : ''}.`);
+  }
+  function forbidden(S) {
+    const f = new Set();
+    if (mid(S) === 'NOBET') f.add(S.mission.v);
+    if (mid(S) === 'NOCOPY' && S.bidK > 0) f.add(S.bids[S.order[(S.dealer + S.bidK - 1) % np(S)]]);
+    if (S.bidK === np(S) - 1) { const sum = Object.values(S.bids).reduce((a, b) => a + b, 0); f.add(S.nc - sum); }
+    return [...f].filter(x => x >= 0 && x <= S.nc);
+  }
+  function startPlay(S) { S.phase = 'play'; S.lead = S.dealer; S.turnK = 0; S.trick = []; S.simul = {}; }
+  function afterBids(S) {
+    const m = S.mission, n = np(S);
+    if (mid(S) === 'PASSX') { S.phase = 'pass'; return; }
+    if (mid(S) === 'LINK') { S.phase = 'link'; return; }
+    if (mid(S) === 'PASSALL') {
+      const nh = {}; S.order.forEach((p, i) => { nh[S.order[(i + m.dir + n) % n]] = S.hands[p]; });
+      S.order.forEach(p => S.hands[p] = sortHand(nh[p])); U.log(S, '🔄 Tout le monde passe sa main !');
+    }
+    if (mid(S) === 'DRAW1') { S.order.forEach(p => { S.hands[p].push(S.rest.pop()); sortHand(S.hands[p]); }); U.log(S, '➕ Chacun pioche une carte.'); }
+    startPlay(S);
+  }
+  function cardVal(S, c, jv) { return c === 'J' ? jv : c; }
+  function checkCard(S, pid, i, jv) {
+    const h = S.hands[pid];
+    if (!Number.isInteger(i) || i < 0 || i >= h.length) return 'Carte invalide';
+    const c = h[i];
+    if (c === 'J' && (!Number.isInteger(jv) || jv < 0 || jv > 56)) return 'Choisis la valeur du Joker (0 à 56)';
+    if (mid(S) === 'EXTREME' && c !== 'J') {
+      const nums = h.filter(x => x !== 'J');
+      if (c !== Math.min(...nums) && c !== Math.max(...nums)) return 'Mission : joue ta plus haute ou ta plus basse carte';
+    }
+    return null;
+  }
+  function resolveTrick(S, now) {
+    const rev = mid(S) === 'REVERSE';
+    let w = 0;
+    S.trick.forEach((t, k) => { if (rev ? t.v < S.trick[w].v : t.v > S.trick[w].v) w = k; });
+    const wp = S.trick[w].pid; S.won[wp]++; S.tn++; S.lastWin = wp;
+    U.log(S, `${nm(S, wp)} remporte le pli avec ${S.trick[w].c === 'J' ? `le Joker (${S.trick[w].v})` : S.trick[w].v}.`);
+    if (mid(S) === 'CURSED' && S.trick.some(t => S.mission.nums.includes(t.c))) { S.extra[wp] = (S.extra[wp] || 0) + 1; U.log(S, `☠️ Numéro maudit : +1 piment pour ${nm(S, wp)}.`); }
+    const lastT = S.order.every(p => !S.hands[p].length);
+    if (mid(S) === 'FIRSTLAST' && (S.tn === 1 || lastT)) { S.extra[wp] = (S.extra[wp] || 0) + 1; U.log(S, `🌶️ ${S.tn === 1 ? 'Premier' : 'Dernier'} pli : +1 piment pour ${nm(S, wp)}.`); }
+    S.phase = 'trickEnd'; S.nextAt = now + 1900;
+  }
+  function afterTrick(S) {
+    const wp = S.lastWin;
+    S.trick = []; S.simul = {}; S.lead = S.order.indexOf(wp); S.turnK = 0;
+    if (S.order.every(p => !S.hands[p].length)) { endRound(S); return; }
+    if (mid(S) === 'SWAP' && S.hands[wp].length && S.order.some(p => p !== wp && S.hands[p].length)) { S.phase = 'swap'; S.need = { pid: wp, k: 'swapA' }; return; }
+    S.phase = 'play';
+  }
+  function endRound(S) {
+    const base = {}, pen = {};
+    S.order.forEach(p => { base[p] = Math.abs(S.bids[p] - S.won[p]); pen[p] = base[p] + (S.extra[p] || 0); });
+    if (mid(S) === 'LINK') S.order.forEach(p => { if (S.links[p]) pen[p] += base[S.links[p]] + (S.extra[S.links[p]] || 0); });
+    S.lastPen = {};
+    S.order.forEach(p => {
+      let d = pen[p];
+      if (mid(S) === 'REFUND' && base[p] === 0) d = -Math.min(S.bids[p], S.pilis[p]) + (S.extra[p] || 0);
+      S.pilis[p] = Math.max(0, S.pilis[p] + d); S.lastPen[p] = d;
+    });
+    S.phase = 'roundEnd'; S.need = null;
+    if (Math.max(...S.order.map(p => S.pilis[p])) >= LIMIT) {
+      const min = Math.min(...S.order.map(p => S.pilis[p]));
+      S.phase = 'gameEnd'; S.win = S.order.filter(p => S.pilis[p] === min);
+    }
+  }
+
+  GAMES.piment = {
+    id: 'piment', name: 'Piment', emoji: '🌶️', tag: 'Parie sur tes plis… et survis aux missions qui changent les règles.',
+    min: 2, max: 8,
+    opts: [{ k: 'missions', label: 'Missions', ch: [['all', 'Toutes'], ['std', 'Classiques'], ['none', 'Aucune (5 cartes)']], def: 'all' }],
+    init(players, opts, now) {
+      now = now || Date.now();
+      const S = { order: players.map(p => p.pid), names: {}, pilis: {}, round: 0, dealer: Math.floor(Math.random() * players.length) - 1, opt: (opts && opts.missions) || 'all', mdeck: [], hands: {}, won: {}, log: [], win: null };
+      players.forEach(p => { S.names[p.pid] = p.n; S.pilis[p.pid] = 0; });
+      newRound(S, now); return S;
+    },
+    act(S, pid, a, now) {
+      now = now || Date.now();
+      if (!S.order.includes(pid)) return 'Tu ne joues pas';
+      switch (a.k) {
+        case 'bid': {
+          if (S.phase !== 'bid' || bidder(S) !== pid) return "Ce n'est pas à toi de parier";
+          if (!S.flashDone) return 'Mémorise d\'abord ta main !';
+          const b = a.b;
+          if (!Number.isInteger(b) || b < 0 || b > S.nc) return 'Pari invalide';
+          if (forbidden(S).includes(b)) return `Interdit de parier ${b}`;
+          S.bids[pid] = b; S.bidK++; U.log(S, `${nm(S, pid)} parie ${b}.`);
+          if (S.bidK === np(S)) afterBids(S);
+          return null;
+        }
+        case 'pass': {
+          if (S.phase !== 'pass') return 'Pas maintenant';
+          const is = a.is, h = S.hands[pid], x = S.mission.x;
+          if (!Array.isArray(is) || is.length !== x || new Set(is).size !== x || is.some(i => !Number.isInteger(i) || i < 0 || i >= h.length)) return `Choisis ${x} carte${x > 1 ? 's' : ''}`;
+          S.passSel[pid] = is.map(i => h[i]);
+          if (S.order.every(p => S.passSel[p])) {
+            const n = np(S);
+            S.order.forEach(p => { S.passSel[p].forEach(c => S.hands[p].splice(S.hands[p].indexOf(c), 1)); });
+            S.order.forEach((p, i) => { const to = S.order[(i + S.mission.dir + n) % n]; S.hands[to].push(...S.passSel[p]); });
+            S.order.forEach(p => sortHand(S.hands[p])); S.passSel = {};
+            U.log(S, '🔁 Les cartes ont été passées.'); startPlay(S);
+          }
+          return null;
+        }
+        case 'link': {
+          if (S.phase !== 'link') return 'Pas maintenant';
+          if (a.to === pid || !S.order.includes(a.to)) return 'Choisis un autre joueur';
+          S.links[pid] = a.to;
+          if (S.order.every(p => S.links[p])) { U.log(S, '🔗 Liens : ' + S.order.map(p => `${nm(S, p)}→${nm(S, S.links[p])}`).join(', ')); startPlay(S); }
+          return null;
+        }
+        case 'play': {
+          if (S.phase !== 'play') return 'Pas maintenant';
+          const err = checkCard(S, pid, a.i, a.jv); if (err) return err;
+          if (mid(S) === 'SIMUL') {
+            S.simul[pid] = { i: a.i, jv: a.jv };
+            if (S.order.every(p => S.simul[p])) {
+              const n = np(S);
+              const picks = S.order.map(p => ({ p, c: S.hands[p][S.simul[p].i], jv: S.simul[p].jv }));
+              picks.forEach(x => S.hands[x.p].splice(S.hands[x.p].indexOf(x.c), 1));
+              S.trick = [];
+              for (let k = 0; k < n; k++) { const p = S.order[(S.lead + k) % n]; const x = picks.find(y => y.p === p); S.trick.push({ pid: p, c: x.c, v: cardVal(S, x.c, x.jv) }); }
+              resolveTrick(S, now);
+            }
+            return null;
+          }
+          if (player(S) !== pid) return "Ce n'est pas ton tour";
+          const c = S.hands[pid].splice(a.i, 1)[0];
+          S.trick.push({ pid, c, v: cardVal(S, c, a.jv) }); S.turnK++;
+          if (S.turnK === np(S)) resolveTrick(S, now);
+          return null;
+        }
+        case 'swapA': {
+          if (S.phase !== 'swap' || !S.need || S.need.k !== 'swapA' || S.need.pid !== pid) return "Ce n'est pas à toi";
+          if (a.to === pid || !S.order.includes(a.to) || !S.hands[a.to].length) return 'Choisis un joueur qui a des cartes';
+          if (!Number.isInteger(a.i) || a.i < 0 || a.i >= S.hands[pid].length) return 'Choisis ta carte';
+          S.need = { pid: a.to, k: 'swapB', from: pid, i: a.i }; return null;
+        }
+        case 'swapB': {
+          if (S.phase !== 'swap' || !S.need || S.need.k !== 'swapB' || S.need.pid !== pid) return "Ce n'est pas à toi";
+          if (!Number.isInteger(a.i) || a.i < 0 || a.i >= S.hands[pid].length) return 'Choisis ta carte';
+          const f = S.need.from, ca = S.hands[f][S.need.i], cb = S.hands[pid][a.i];
+          S.hands[f][S.need.i] = cb; S.hands[pid][a.i] = ca; sortHand(S.hands[f]); sortHand(S.hands[pid]);
+          U.log(S, `🤝 ${nm(S, f)} et ${nm(S, pid)} échangent une carte.`);
+          S.need = null; S.phase = 'play'; return null;
+        }
+        case 'next': if (S.phase !== 'roundEnd') return 'Pas maintenant'; newRound(S, now); return null;
+      }
+      return 'Action inconnue';
+    },
+    tick(S, now) {
+      if (!S.flashDone && now >= S.flashUntil) { S.flashDone = true; return true; }
+      if (S.phase === 'trickEnd' && now >= S.nextAt) { afterTrick(S); return true; }
+      return false;
+    },
+    view(S, now) {
+      now = now || Date.now();
+      const m = mid(S), bidPh = S.phase === 'bid';
+      const hideOwn = (bidPh && (m === 'BLIND' || m === 'FRONT' || ((m === 'FLASH' || m === 'ALLBLIND') && S.flashDone)))
+        || (m === 'ALLBLIND' && S.flashDone && S.phase !== 'roundEnd' && S.phase !== 'gameEnd');
+      const shown = ((m === 'FRONT' && bidPh) || (m === 'OPEN' && !bidPh)) ? S.hands : null;
+      const ready = {};
+      if (S.phase === 'pass') S.order.forEach(p => ready[p] = !!S.passSel[p]);
+      if (S.phase === 'link') S.order.forEach(p => ready[p] = !!S.links[p]);
+      if (S.phase === 'play' && m === 'SIMUL') S.order.forEach(p => ready[p] = !!S.simul[p]);
+      return {
+        order: S.order, names: S.names, pilis: S.pilis, round: S.round, dealer: S.dealer, mission: S.mission, nc: S.nc, hands: S.hands,
+        bids: S.bids, won: S.won, phase: S.phase, bidder: bidPh ? bidder(S) : null, forb: bidPh ? forbidden(S) : [],
+        player: S.phase === 'play' && m !== 'SIMUL' ? player(S) : null, trick: S.trick, lastWin: S.lastWin, need: S.need,
+        hideOwn, shown, ready, links: S.phase === 'link' ? {} : S.links, flashLeft: S.flashDone ? 0 : Math.max(0, S.flashUntil - now),
+        secret: m === 'SIMUL' ? Object.fromEntries(Object.entries(S.simul).map(([p, x]) => [p, x.i])) : null,
+        lastPen: S.lastPen, extra: S.extra, log: S.log, win: S.win,
+      };
+    },
+    render(v, me, ui) {
+      const E = U.esc, N = p => E(v.names[p] || '?');
+      const m = v.mission, M = m && MISSIONS[m.id];
+      const inG = v.order.includes(me);
+      const myHand = Array.isArray(v.hands[me]) ? v.hands[me] : [];
+      const card = (c, cls = '', attrs = '', jv) => c === 'J'
+        ? `<div class="card pc pj ${cls}" ${attrs}><span>🃏</span><i>${jv != null ? 'vaut ' + jv : 'Joker'}</i></div>`
+        : `<div class="card pc ${c > 40 ? 'hot' : c > 20 ? 'warm' : ''}${m && m.id === 'CURSED' && m.nums.includes(c) ? ' cursed' : ''} ${cls}" ${attrs}><b>${c}</b></div>`;
+      const back = (cls = '', attrs = '') => `<div class="card pback ${cls}" ${attrs}>🌶️</div>`;
+      if (ui.sel == null) ui.sel = [];
+      let h = `<div class="pim"><div class="infobar"><span>Manche <b>${v.round}</b></span><span><b>${v.nc}</b> cartes</span><span>Perdu à <b>${LIMIT}</b> 🌶️</span><span>${v.mission && v.mission.id === 'REVERSE' ? '<b>La plus petite gagne</b>' : 'La plus haute gagne'}</span></div>`;
+      h += M ? `<div class="mission${M.ex ? ' ex' : ''}"><div class="mt">${M.ex ? '🌶️🌶️ Mission experte' : '🌶️ Mission'} : <b>${M.n}</b></div><div>${E(M.d(m))}</div></div>` : '';
+      // joueurs
+      h += '<div class="ptable">' + v.order.map(p => {
+        const turn = v.bidder === p || v.player === p || (v.need && v.need.pid === p);
+        const bid = v.bids[p];
+        const sh = v.shown && v.shown[p] && p !== me ? `<div class="shown">${v.shown[p].map(c => card(c, 'mini')).join('')}</div>` : '';
+        const rd = v.ready && v.ready[p] !== undefined ? `<span class="dot">${v.ready[p] ? '✓' : '…'}</span>` : '';
+        return `<div class="pseat${p === me ? ' me' : ''}${turn ? ' turn' : ''}${v.lastWin === p && v.phase === 'trickEnd' ? ' won' : ''}">
+          <div class="ps-h"><span class="nm">${N(p)}${v.order[v.dealer] === p ? ' 🎴' : ''}</span><span class="pil">${'🌶️'.repeat(Math.min(v.pilis[p], 7)) || '<em>0 🌶️</em>'}</span></div>
+          <div class="ps-s">${bid != null ? `Pari <b>${bid}</b> · Plis <b>${v.won[p]}</b>` : '<span class="mute">pas encore parié</span>'}${v.links[p] ? ` · 🔗 ${N(v.links[p])}` : ''}${rd}</div>${sh}</div>`;
+      }).join('') + '</div>';
+      // pli en cours
+      if (v.trick.length || v.phase === 'play' || v.phase === 'trickEnd') {
+        h += `<div class="trick">${v.trick.length ? v.trick.map(t => `<div class="tc${v.phase === 'trickEnd' && t.pid === v.lastWin ? ' win' : ''}">${card(t.c, '', '', t.c === 'J' ? t.v : null)}<span>${N(t.pid)}</span></div>`).join('') : '<span class="mute">Le pli est vide</span>'}</div>`;
+      }
+      // barre d'action
+      let bar = '';
+      const ph = v.phase;
+      if (ph === 'bid') {
+        if (v.flashLeft > 0) bar = `<div class="prompt hot">👀 Mémorise ta main !</div><div class="cdwrap"><div class="cd" data-left="${v.flashLeft}" data-total="3000"></div></div>`;
+        else if (v.bidder === me) {
+          const sum = Object.values(v.bids).reduce((a, b) => a + b, 0);
+          bar = `<div class="prompt">Combien de plis vas-tu faire ? <span class="mute">(déjà parié : ${sum} sur ${v.nc})</span></div><div class="btns">${Array.from({ length: v.nc + 1 }, (_, b) => `<button class="btn bidb" ${U.da({ k: 'bid', b })} ${v.forb.includes(b) ? 'disabled' : ''}>${b}</button>`).join('')}</div>`;
+        } else bar = `<div class="prompt wait"><b>${N(v.bidder)}</b> parie…</div>`;
+      } else if (ph === 'pass') {
+        if (v.ready[me]) bar = '<div class="prompt wait">En attente des autres…</div>';
+        else { const x = m.x; bar = `<div class="prompt">Choisis ${x} carte${x > 1 ? 's' : ''} à donner à ton voisin de ${DIRN(m.dir)}.</div><div class="btns"><button class="btn go" ${U.du({ pass: 1 })} ${ui.sel.length !== x ? 'disabled' : ''}>Donner (${ui.sel.length}/${x})</button></div>`; }
+      } else if (ph === 'link') {
+        bar = v.ready[me] ? '<div class="prompt wait">En attente des autres…</div>' : `<div class="prompt">Avec qui te lies-tu ? Tu prendras aussi ses piments.</div><div class="btns">${v.order.filter(p => p !== me).map(p => `<button class="btn" ${U.da({ k: 'link', to: p })}>${N(p)}</button>`).join('')}</div>`;
+      } else if (ph === 'play') {
+        const simul = m && m.id === 'SIMUL';
+        const myTurn = inG && (simul ? !v.ready[me] : v.player === me);
+        if (myTurn) {
+          if (ui.joker != null && myHand[ui.joker] === 'J') bar = `<div class="prompt">🃏 Le Joker vaut combien ?</div><div class="btns"><button class="btn" ${U.du({ jv: 0 })}>0 (perdre)</button><button class="btn go" ${U.du({ jv: 56 })}>56 (gagner)</button><input id="jv" type="number" min="0" max="56" placeholder="0–56" class="jvin"><button class="btn" ${U.du({ jv: 'in' })}>OK</button><button class="btn ghost" ${U.du({ jcancel: 1 })}>Annuler</button></div>`;
+          else bar = `<div class="prompt">${simul ? 'Choisis ta carte (tout le monde joue en même temps).' : 'À toi de jouer une carte.'}${v.hideOwn ? ' Tu joues à l\'aveugle !' : ''}</div>`;
+        } else bar = simul ? '<div class="prompt wait">En attente des autres…</div>' : `<div class="prompt wait"><b>${N(v.player)}</b> joue…</div>`;
+      } else if (ph === 'trickEnd') bar = `<div class="prompt">🏆 <b>${N(v.lastWin)}</b> remporte le pli</div>`;
+      else if (ph === 'swap') {
+        if (v.need.k === 'swapA' && v.need.pid === me) {
+          bar = ui.swapTo ? `<div class="prompt">Clique la carte que tu donnes à ${N(ui.swapTo)}.</div>` : `<div class="prompt">🤝 Troc : avec qui échanges-tu une carte ?</div><div class="btns">${v.order.filter(p => p !== me && (typeof v.hands[p] === 'number' ? v.hands[p] : v.hands[p].length)).map(p => `<button class="btn" ${U.du({ swapTo: p })}>${N(p)}</button>`).join('')}</div>`;
+        } else if (v.need.k === 'swapB' && v.need.pid === me) bar = '<div class="prompt hot">🤝 Troc : clique la carte que tu donnes en échange.</div>';
+        else bar = `<div class="prompt wait"><b>${N(v.need.pid)}</b> fait un troc…</div>`;
+      } else {
+        const rows = [...v.order].sort((a, b) => v.pilis[a] - v.pilis[b]).map(p => { const d = v.lastPen ? v.lastPen[p] : 0; return `<tr${v.win && v.win.includes(p) ? ' class="win"' : ''}><td>${N(p)}</td><td>${v.bids[p]} / ${v.won[p]}</td><td>${d > 0 ? '+' + d : d}</td><td><b>${v.pilis[p]}</b> 🌶️</td></tr>`; }).join('');
+        bar = `<div class="summary"><h3>${ph === 'gameEnd' ? `🏆 ${v.win.map(N).join(' & ')} gagne !` : `Fin de la manche ${v.round}`}</h3><table><tr><th>Joueur</th><th>Pari / Plis</th><th>Manche</th><th>Total</th></tr>${rows}</table>${ph === 'roundEnd' && inG ? `<button class="btn go big" ${U.da({ k: 'next' })}>Manche suivante</button>` : ''}</div>`;
+      }
+      h += `<div class="actionbar">${bar}</div>`;
+      // ma main
+      if (inG && myHand.length) {
+        const simul = m && m.id === 'SIMUL';
+        const canPlay = ph === 'play' && (simul ? !v.ready[me] : v.player === me) && ui.joker == null;
+        const passing = ph === 'pass' && !v.ready[me];
+        const swapping = ph === 'swap' && v.need && v.need.pid === me && (v.need.k === 'swapB' || ui.swapTo);
+        const nums = myHand.filter(c => c !== 'J');
+        const legal = c => !(m && m.id === 'EXTREME') || c === 'J' || c === Math.min(...nums) || c === Math.max(...nums);
+        const myPick = v.secret && typeof v.secret[me] === 'number' ? v.secret[me] : null;
+        h += `<div class="hand">${myHand.map((c, i) => {
+          let cls = '', at = '';
+          if (canPlay && legal(c)) { cls = 'pick'; at = U.du({ play: i }); }
+          else if (canPlay) cls = 'dim';
+          if (passing) { cls = 'pick' + (ui.sel.includes(i) ? ' sel' : ''); at = U.du({ tog: i }); }
+          if (swapping) { cls = 'pick'; at = U.du({ swapCard: i }); }
+          if (myPick === i) cls += ' sel';
+          return v.hideOwn ? back(cls, at) : card(c, cls, at);
+        }).join('')}</div>`;
+      }
+      h += `<div class="log">${v.log.slice().reverse().map(l => `<div>${E(l)}</div>`).join('')}</div></div>`;
+      return h;
+    },
+    onUi(ui, p, v, me, sendG) {
+      if (!ui.sel) ui.sel = [];
+      const hand = Array.isArray(v.hands[me]) ? v.hands[me] : [];
+      if (p.tog !== undefined) { const i = ui.sel.indexOf(p.tog); if (i >= 0) ui.sel.splice(i, 1); else if (ui.sel.length < v.mission.x) ui.sel.push(p.tog); return; }
+      if (p.pass) { sendG({ k: 'pass', is: ui.sel }); ui.sel = []; return; }
+      if (p.play !== undefined) {
+        if (hand[p.play] === 'J' && !v.hideOwn) { ui.joker = p.play; return; }
+        // à l'aveugle, le Joker vaut 56 par défaut
+        sendG({ k: 'play', i: p.play, jv: hand[p.play] === 'J' ? 56 : undefined }); return;
+      }
+      if (p.jcancel) { ui.joker = null; return; }
+      if (p.jv !== undefined) {
+        let jv = p.jv;
+        if (jv === 'in') { const el = document.getElementById('jv'); jv = parseInt(el && el.value, 10); if (!(jv >= 0 && jv <= 56)) return; }
+        sendG({ k: 'play', i: ui.joker, jv }); ui.joker = null; return;
+      }
+      if (p.swapTo) { ui.swapTo = p.swapTo; return; }
+      if (p.swapCard !== undefined) {
+        if (v.need.k === 'swapA') { sendG({ k: 'swapA', to: ui.swapTo, i: p.swapCard }); ui.swapTo = null; }
+        else sendG({ k: 'swapB', i: p.swapCard });
+      }
+    },
+    _t: { MISSIONS, forbidden },
+    rules: `
+<p><b>But :</b> ramasser le moins de piments 🌶️. Dès que quelqu'un en a 7, la partie s'arrête et le plus petit total gagne.</p>
+<p><b>Les cartes :</b> 1 à 55 + un <b>Joker</b> (tu choisis sa valeur de 0 à 56 en le jouant). Pas de couleurs : seule la valeur compte.</p>
+<p><b>Chaque manche :</b> une carte Mission indique combien de cartes on reçoit et change une règle. En commençant par le donneur, chacun <b>parie</b> combien de plis il va remporter. Le total des paris ne peut pas être égal au nombre de cartes : le dernier à parier est bloqué sur un chiffre.</p>
+<p><b>Les plis :</b> le donneur commence, chacun pose une carte, la plus haute gagne et le gagnant entame le pli suivant.</p>
+<p><b>Fin de manche :</b> 1 piment par pli d'écart entre ton pari et ce que tu as fait. Pari exact = 0 piment.</p>
+<p><b>Missions</b> (option du salon) : 18 effets, dont 9 « experts » 🌶️🌶️. Sans missions, on joue à 5 cartes.</p>`,
+  };
+})();
+
+// ===== Réseau : salle Claude (artifact) ou PeerJS (fichier/hébergement normal) =====
+var PEER_PREFIX = 'tablee-jeux-';
+
+function loadScript(src, ms) {
+  return new Promise(res => {
+    const s = document.createElement('script');
+    let done = false; const fin = ok => { if (!done) { done = true; res(ok); } };
+    s.src = src; s.onload = () => fin(true); s.onerror = () => fin(false);
+    setTimeout(() => fin(false), ms);
+    document.head.appendChild(s);
+  });
+}
+
+var Net = {
+  room: null, mode: null,
+  async init() {
+    if (window.claude && typeof window.claude.use === 'function') {
+      try {
+        const r = await Promise.race([window.claude.use('room'), new Promise(r => setTimeout(() => r(null), 11000))]);
+        if (r) { this.room = r; this.mode = 'room'; return 'room'; }
+      } catch (e) { console.warn(e); }
+    }
+    if (window.Peer || await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 9000)) {
+      if (window.Peer) { this.mode = 'peer'; return 'peer'; }
+    }
+    this.mode = null; return null;
+  },
+  async joinRoom(code) {
+    try { return await this.room.join('t-' + code.toLowerCase()); }
+    catch (e) { console.warn('salle nommée indisponible, on utilise le hall', e); return this.room; }
+  },
+};
+
+function fullRedact(view, pid) { return Object.assign({}, view, { g: view.g ? U.redact(view.g, pid) : null }); }
+function fitPresence(view) {
+  // la présence est limitée à ~4 Ko : on raccourcit le journal si besoin
+  let s = JSON.stringify(view);
+  if (s.length > 3600 && view.g && view.g.log) { view = Object.assign({}, view, { g: Object.assign({}, view.g, { log: view.g.log.slice(-2) }) }); s = JSON.stringify(view); }
+  if (s.length > 3700 && view.g && view.g.disc) { view = Object.assign({}, view, { g: Object.assign({}, view.g, { disc: view.g.disc.slice(-6), discOff: view.g.discOff + view.g.disc.length - 6 }) }); }
+  return view;
+}
+
+// ---------- Salle Claude ----------
+class RoomHost {
+  async start(code, me, h) {
+    this.h = h; this.me = me; this.code = code; this.last = {}; this.ack = {}; this.lastList = '';
+    this.r = await Net.joinRoom(code);
+    await this.r.presence({ code, pid: me.pid, n: me.n, host: 1 });
+    this.r.onPeers(ch => this._peers(ch.peers), e => h.onStatus && h.onStatus('lost'));
+  }
+  _peers(peers) {
+    const list = []; const seen = new Set();
+    for (const p of peers) {
+      if (p.sameTab) continue;
+      const pr = p.presence || {};
+      if (pr.code !== this.code || typeof pr.pid !== 'string' || pr.host || pr.pid === this.me.pid) continue;
+      if (!seen.has(pr.pid)) { seen.add(pr.pid); list.push({ pid: pr.pid, n: String(pr.n || '?').slice(0, 16) }); }
+      const acts = Array.isArray(pr.acts) ? pr.acts : [];
+      for (const x of acts) {
+        if (x && typeof x.s === 'number' && x.s > (this.last[pr.pid] || 0)) {
+          this.last[pr.pid] = x.s; this.ack[pr.pid] = x.s;
+          try { this.h.onAction(pr.pid, x.a); } catch (e) { console.error(e); }
+        }
+      }
+    }
+    const key = JSON.stringify(list);
+    if (key !== this.lastList) { this.lastList = key; this.h.onPlayers(list); }
+  }
+  publish(view) {
+    this.r.presence({ st: fitPresence(view), ack: Object.assign({}, this.ack) }).catch(e => console.warn('presence', e));
+  }
+  stop() { try { this.r.leave && this.r.leave(); } catch (e) { } }
+}
+
+class RoomClient {
+  async join(code, me, h) {
+    this.h = h; this.me = me; this.code = code; this.base = Date.now(); this.n = 0; this.acts = []; this.lastSt = null; this.hostSeen = false;
+    this.r = await Net.joinRoom(code);
+    await this.r.presence({ code, pid: me.pid, n: me.n, acts: [] });
+    this.r.onPeers(ch => {
+      const host = ch.peers.find(p => !p.sameTab && p.presence && p.presence.host && p.presence.code === code);
+      if (!host) { if (this.hostSeen) h.onStatus('lost'); return; }
+      this.hostSeen = true;
+      const pr = host.presence;
+      const ack = (pr.ack && pr.ack[me.pid]) || 0;
+      const before = this.acts.length;
+      this.acts = this.acts.filter(x => x.s > ack);
+      if (this.acts.length !== before) this.r.presence({ acts: this.acts }).catch(() => { });
+      if (pr.st && pr.st !== this.lastSt) { this.lastSt = pr.st; h.onStatus('ok'); h.onState(pr.st); }
+    }, () => h.onStatus('lost'));
+    setTimeout(() => { if (!this.hostSeen) h.onStatus('nohost'); }, 7000);
+  }
+  send(a) {
+    this.acts.push({ s: this.base + (++this.n), a });
+    if (this.acts.length > 15) this.acts.shift();
+    this.r.presence({ acts: this.acts }).catch(e => console.warn(e));
+  }
+  stop() { try { this.r.leave && this.r.leave(); } catch (e) { } }
+}
+
+// ---------- PeerJS ----------
+class PeerHost {
+  start(code, me, h) {
+    this.h = h; this.me = me; this.conns = new Map(); this.last = {}; this.view = null;
+    return new Promise((res, rej) => {
+      let opened = false;
+      const peer = this.peer = new Peer(PEER_PREFIX + code.toLowerCase(), { debug: 0 });
+      peer.on('open', () => { opened = true; res(); });
+      peer.on('error', e => {
+        if (!opened) { rej(e); try { peer.destroy(); } catch (x) { } }
+        else console.warn('peer', e.type);
+      });
+      peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) { } }, 1000); });
+      peer.on('connection', conn => {
+        conn.on('data', m => this._msg(conn, m));
+        conn.on('close', () => { this.conns.delete(conn); this._players(); });
+        conn.on('error', () => { });
+      });
+    });
+  }
+  _msg(conn, m) {
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'hello' && typeof m.pid === 'string') {
+      this.conns.set(conn, { pid: m.pid, n: String(m.n || '?').slice(0, 16) });
+      this._players(); this._send(conn);
+    } else if (m.t === 'act') {
+      const info = this.conns.get(conn); if (!info) return;
+      if (typeof m.s === 'number' && m.s > (this.last[info.pid] || 0)) { this.last[info.pid] = m.s; this.h.onAction(info.pid, m.a); }
+    }
+  }
+  _players() { const seen = new Map(); for (const v of this.conns.values()) if (v.pid !== this.me.pid) seen.set(v.pid, v); this.h.onPlayers([...seen.values()]); }
+  _send(conn) { const info = this.conns.get(conn); if (!info || !this.view || !conn.open) return; try { conn.send({ t: 'st', v: fullRedact(this.view, info.pid) }); } catch (e) { } }
+  publish(view) { this.view = view; for (const c of this.conns.keys()) this._send(c); }
+  stop() { try { this.peer.destroy(); } catch (e) { } }
+}
+
+class PeerClient {
+  join(code, me, h) {
+    this.h = h; this.me = me; this.code = code; this.base = Date.now(); this.n = 0; this.queue = []; this.stopped = false;
+    this.peer = new Peer({ debug: 0 });
+    this.peer.on('open', () => this._connect());
+    this.peer.on('error', e => {
+      if (e.type === 'peer-unavailable') { h.onStatus('nohost'); this._retry(3000); }
+      else console.warn('peer', e.type);
+    });
+    this.peer.on('disconnected', () => { if (!this.stopped) setTimeout(() => { try { this.peer.reconnect(); } catch (e) { } }, 1000); });
+    return Promise.resolve();
+  }
+  _retry(ms) { if (this.stopped || this.rt) return; this.rt = setTimeout(() => { this.rt = null; this._connect(); }, ms); }
+  _connect() {
+    if (this.stopped || (this.conn && this.conn.open)) return;
+    const c = this.conn = this.peer.connect(PEER_PREFIX + this.code.toLowerCase(), { reliable: true });
+    c.on('open', () => {
+      c.send({ t: 'hello', pid: this.me.pid, n: this.me.n }); this.h.onStatus('ok');
+      const q = this.queue; this.queue = []; q.forEach(m => c.send(m));
+    });
+    c.on('data', m => { if (m && m.t === 'st') this.h.onState(m.v); });
+    c.on('close', () => { if (this.stopped) return; this.h.onStatus('lost'); this._retry(2000); });
+    c.on('error', () => { });
+  }
+  send(a) {
+    const m = { t: 'act', s: this.base + (++this.n), a };
+    if (this.conn && this.conn.open) this.conn.send(m); else this.queue.push(m);
+  }
+  stop() { this.stopped = true; try { this.peer.destroy(); } catch (e) { } }
+}
+
+// ===== Application =====
+const ORDER = ['flip', 'flipv', 'bulls', 'kittens', 'piment'];
+// pseudo : localStorage (partagé) ; table en cours : sessionStorage (par onglet, survit au rechargement)
+const store = k => k === 'tablee-me' ? localStorage : sessionStorage;
+const sget = k => { try { return JSON.parse(store(k).getItem(k)); } catch (e) { return null; } };
+const sset = (k, v) => { try { if (v == null) store(k).removeItem(k); else store(k).setItem(k, JSON.stringify(v)); } catch (e) { } };
+const rid = n => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
+const genCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
+
+const App = {
+  me: { pid: (() => { try { let x = sessionStorage.getItem('tablee-pid'); if (!x) { x = rid(10); sessionStorage.setItem('tablee-pid', x); } return x; } catch (e) { return rid(10); } })(), n: (sget('tablee-me') || {}).n || '' },
+  mode: undefined, screen: 'home', H: null, T: null, isHost: false, view: null, ui: {}, uiKey: '',
+  status: '', lastErr: 0, busy: false, codeDraft: '', cdEnd: 0, cdTotal: 1,
+};
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ---------- hôte ----------
+function publicView(H) {
+  const g = H.S ? GAMES[H.gid].view(H.S, Date.now()) : null;
+  return { code: H.code, phase: H.phase, gid: H.gid, host: App.me.pid, players: H.players, seats: H.seats, g, err: H.err, opts: H.opts || {} };
+}
+function publish() {
+  const H = App.H;
+  const v = JSON.parse(JSON.stringify(publicView(H)));
+  App.view = v;
+  try { App.T.publish(v); } catch (e) { console.warn(e); }
+  sset('tablee-host', { H, t: Date.now() });
+  render();
+}
+function hostPlayers(list) {
+  const H = App.H;
+  const map = new Map();
+  map.set(App.me.pid, { pid: App.me.pid, n: App.me.n, on: true });
+  for (const l of list) if (!map.has(l.pid)) map.set(l.pid, { pid: l.pid, n: l.n, on: true });
+  for (const p of H.players) if (!map.has(p.pid) && H.seats.includes(p.pid)) map.set(p.pid, Object.assign({}, p, { on: false }));
+  H.players = [...map.values()];
+  publish();
+}
+function gameOpts(H, gid) {
+  const o = {}; for (const d of (GAMES[gid].opts || [])) o[d.k] = ((H.opts || {})[gid] || {})[d.k] || d.def;
+  return o;
+}
+function startGame(H) {
+  const g = GAMES[H.gid];
+  const ps = H.players.filter(p => p.on).slice(0, g.max);
+  if (ps.length < g.min) { H.err = { pid: App.me.pid, msg: `${g.name} : il faut au moins ${g.min} joueurs`, t: Date.now() }; return; }
+  H.seats = ps.map(p => p.pid); H.S = g.init(ps.map(p => ({ pid: p.pid, n: p.n })), gameOpts(H, H.gid), Date.now()); H.phase = 'game';
+}
+function hostAct(pid, a) {
+  const H = App.H; if (!H || !a || typeof a !== 'object') return;
+  if (a.k === 'g') {
+    if (H.phase !== 'game' || !H.seats.includes(pid) || !a.g || typeof a.g !== 'object') return;
+    let err;
+    try { err = GAMES[H.gid].act(H.S, pid, a.g, Date.now()); } catch (e) { console.error(e); err = 'Erreur : ' + e.message; }
+    if (err) H.err = { pid, msg: String(err), t: Date.now() };
+    publish(); return;
+  }
+  if (pid !== App.me.pid) return; // le reste : réservé à l'hôte
+  if (a.k === 'pick' && GAMES[a.gid]) H.gid = a.gid;
+  else if (a.k === 'opt') {
+    const d = (GAMES[H.gid].opts || []).find(o => o.k === a.key);
+    if (d && d.ch.some(c => c[0] === a.val)) { H.opts = H.opts || {}; H.opts[H.gid] = Object.assign({}, H.opts[H.gid], { [a.key]: a.val }); }
+  }
+  else if (a.k === 'start' || a.k === 'again') startGame(H);
+  else if (a.k === 'lobby') { H.phase = 'lobby'; H.S = null; H.seats = []; }
+  publish();
+}
+async function becomeHost(H) {
+  App.H = H; App.isHost = true; App.busy = true; render();
+  const T = Net.mode === 'room' ? new RoomHost() : new PeerHost();
+  let tries = 0;
+  for (; ;) {
+    try { await T.start(H.code, App.me, { onPlayers: hostPlayers, onAction: hostAct, onStatus: s => { App.status = s; render(); } }); break; }
+    catch (e) {
+      if (++tries >= 6) { App.busy = false; App.H = null; App.isHost = false; toast('Impossible d\'ouvrir la table (' + (e.type || e.message) + ')'); render(); return; }
+      await new Promise(r => setTimeout(r, 2000));
+    }
+  }
+  App.T = T; App.busy = false; App.screen = 'table'; App.status = 'ok';
+  sset('tablee-last', { code: H.code, host: true });
+  publish();
+  clearInterval(App.tick);
+  App.tick = setInterval(() => {
+    const H = App.H; if (!H || H.phase !== 'game') return;
+    const g = GAMES[H.gid];
+    try { if (g.tick && g.tick(H.S, Date.now())) publish(); } catch (e) { console.error(e); }
+  }, 200);
+}
+
+// ---------- client ----------
+async function joinTable(code) {
+  App.isHost = false; App.busy = true; App.status = 'connecting'; App.screen = 'table'; App.view = null; render();
+  const T = Net.mode === 'room' ? new RoomClient() : new PeerClient();
+  App.T = T;
+  try {
+    await T.join(code, App.me, {
+      onState(v) {
+        App.view = v; App.busy = false;
+        if (v.err && v.err.pid === App.me.pid && v.err.t !== App.lastErr) { App.lastErr = v.err.t; toast(v.err.msg); }
+        render();
+      },
+      onStatus(s) { App.status = s; if (s !== 'ok') App.busy = false; render(); },
+    });
+    sset('tablee-last', { code, host: false });
+  } catch (e) { toast('Connexion impossible'); App.screen = 'home'; App.busy = false; render(); }
+}
+function send(a) { if (App.isHost) hostAct(App.me.pid, a); else if (App.T) App.T.send(a); }
+function leave() {
+  if (App.isHost && Date.now() - (leave._t || 0) > 3000) { leave._t = Date.now(); toast('Re-clique pour fermer la table (la partie s\'arrêtera pour tous)'); return; }
+  try { App.T && App.T.stop(); } catch (e) { }
+  clearInterval(App.tick);
+  if (App.isHost) sset('tablee-host', null);
+  sset('tablee-last', null);
+  Object.assign(App, { T: null, H: null, isHost: false, view: null, screen: 'home', status: '' });
+  render();
+}
+
+// ---------- rendu ----------
+const E = U.esc;
+function render() {
+  const el = document.getElementById('app');
+  const ae = document.activeElement;
+  const aeVal = ae && ae.id && ae.tagName === 'INPUT' ? ae.value : null;
+  if (ae && ae.id === 'nm') App.me.n = ae.value;
+  if (ae && ae.id === 'code') App.codeDraft = ae.value;
+  let h = '';
+  if (App.screen === 'home') h = renderHome();
+  else if (!App.view) h = renderWaiting();
+  else if (App.view.phase === 'lobby') h = renderLobby(App.view);
+  else h = renderGame(App.view);
+  el.innerHTML = h;
+  if (ae && ae.id && document.getElementById(ae.id)) { const n = document.getElementById(ae.id); if (aeVal !== null) n.value = aeVal; n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) { } }
+  const cd = el.querySelector('.cd');
+  if (cd) { App.cdEnd = Date.now() + (+cd.dataset.left); App.cdTotal = +cd.dataset.total; updateCd(); }
+}
+function updateCd() {
+  const cd = document.querySelector('.cd'); if (!cd) return;
+  const left = Math.max(0, App.cdEnd - Date.now());
+  cd.style.width = (100 * left / App.cdTotal) + '%';
+}
+setInterval(updateCd, 100);
+
+function modeLine() {
+  if (App.mode === undefined) return '<span class="mode wait">Connexion au réseau…</span>';
+  if (App.mode === 'room') return '<span class="mode ok">● Réseau : salle Claude (amis invités sur cette page)</span>';
+  if (App.mode === 'peer') return '<span class="mode ok">● Réseau : pair-à-pair (envoie ce fichier ou son lien à tes amis)</span>';
+  return '<span class="mode bad">● Pas de réseau disponible ici. Ouvre la page dans un navigateur connecté à Internet.</span>';
+}
+function gameTiles(sel, clickable) {
+  return '<div class="tiles">' + ORDER.map(id => {
+    const g = GAMES[id];
+    return `<div class="tile t-${id}${sel === id ? ' sel' : ''}${clickable ? ' pick' : ''}" ${clickable ? U.da({ k: 'pick', gid: id }) : ''}>
+      <div class="te">${g.emoji}</div><div class="tn">${g.name}</div><div class="tt">${g.tag}</div>
+      <div class="tm">${g.min}–${g.max} joueurs <button class="lnk" ${U.du({ app: 'rules', gid: id })}>Règles</button></div></div>`;
+  }).join('') + '</div>';
+}
+function renderHome() {
+  const saved = sget('tablee-host'), last = sget('tablee-last');
+  const resume = saved && saved.H && Date.now() - saved.t < 6 * 3600e3 ? `<button class="btn ghost" ${U.du({ app: 'resume' })}>↺ Reprendre ma table ${E(saved.H.code)}</button>` :
+    last && !last.host ? `<button class="btn ghost" ${U.du({ app: 'rejoin' })}>↺ Revenir à la table ${E(last.code)}</button>` : '';
+  const off = !App.mode || App.busy;
+  return `<div class="home">
+    <header class="brand"><div class="logo"><span>7</span><span>🐮</span><span>💣</span></div><h1>Tablée</h1><p>Soirée jeux de cartes, chacun sur son téléphone.</p></header>
+    <div class="panel">
+      <label for="nm">Ton pseudo</label>
+      <input id="nm" maxlength="16" autocomplete="off" placeholder="Francky" value="${E(App.me.n)}">
+      <button class="btn go big" ${U.du({ app: 'create' })} ${off ? 'disabled' : ''}>Créer une table</button>
+      <div class="or"><span>ou rejoindre avec un code</span></div>
+      <div class="joinrow"><input id="code" maxlength="4" autocomplete="off" placeholder="ABCD" value="${E(App.codeDraft)}"><button class="btn" ${U.du({ app: 'join' })} ${off ? 'disabled' : ''}>Rejoindre</button></div>
+      ${resume}
+    </div>
+    ${gameTiles(null, false)}
+    <footer>${modeLine()}</footer>
+  </div>`;
+}
+function renderWaiting() {
+  const msg = { connecting: 'Connexion à la table…', nohost: 'Table introuvable pour l\'instant. Vérifie le code ; on réessaie…', lost: 'Connexion perdue, on se reconnecte…' }[App.status] || 'Connexion…';
+  return `<div class="waiting"><div class="spin"></div><p>${msg}</p><button class="btn ghost" ${U.du({ app: 'leave' })}>Retour</button></div>`;
+}
+function renderLobby(v) {
+  const host = App.isHost;
+  const on = v.players.filter(p => p.on);
+  const g = GAMES[v.gid];
+  return `<div class="lobby">
+    <div class="topbar"><button class="btn ghost sm" ${U.du({ app: 'leave' })}>← Quitter</button><div class="codebox">Code de la table <b>${E(v.code)}</b><button class="btn sm" ${U.du({ app: 'copy' })}>Copier</button></div></div>
+    <div class="panel">
+      <h2>Joueurs (${on.length})</h2>
+      <div class="plist">${on.map(p => `<span class="pl${p.pid === v.host ? ' host' : ''}${p.pid === App.me.pid ? ' me' : ''}">${p.pid === v.host ? '👑 ' : ''}${E(p.n)}</span>`).join('')}</div>
+      <p class="hint">Tes amis ouvrent l'app, mettent leur pseudo et tapent le code <b>${E(v.code)}</b>.</p>
+    </div>
+    <h2 class="sect">${host ? 'Choisis le jeu' : 'Jeu choisi par l\'hôte'}</h2>
+    ${gameTiles(v.gid, host)}
+    ${(g.opts || []).map(o => { const cur = ((v.opts || {})[v.gid] || {})[o.k] || o.def; return `<div class="optrow"><span>${E(o.label)}</span>${o.ch.map(c => `<button class="btn sm${cur === c[0] ? ' go' : ' ghost'}" ${host ? U.da({ k: 'opt', key: o.k, val: c[0] }) : 'disabled'}>${E(c[1])}</button>`).join('')}</div>`; }).join('')}
+    <div class="actionbar">${host ? `<button class="btn go big" ${U.da({ k: 'start' })} ${on.length < g.min ? 'disabled' : ''}>Lancer ${E(g.name)} (${Math.min(on.length, g.max)} joueurs)</button>${on.length < g.min ? `<div class="hint">Il faut au moins ${g.min} joueurs.</div>` : ''}${on.length > g.max ? `<div class="hint">Max ${g.max} : les ${on.length - g.max} derniers arrivés regarderont.</div>` : ''}` : '<div class="prompt wait">En attente que l\'hôte lance la partie…</div>'}</div>
+  </div>`;
+}
+function renderGame(v) {
+  const g = GAMES[v.gid];
+  const key = v.gid + '|' + v.seats.join(',');
+  if (key !== App.uiKey) { App.uiKey = key; App.ui = {}; }
+  const over = v.g && v.g.phase === 'gameEnd';
+  let body = '';
+  try { body = g.render(U.redact(v.g, App.me.pid), App.me.pid, App.ui); }
+  catch (e) { console.error(e); body = '<p>Erreur d\'affichage.</p>'; }
+  const off = v.players.filter(p => !p.on && v.seats.includes(p.pid));
+  return `<div class="game g-${v.gid}">
+    <div class="topbar"><button class="btn ghost sm" ${U.du({ app: 'leave' })}>←</button><div class="gt">${g.emoji} ${g.name}</div><span class="code">${E(v.code)}</span>
+      <button class="btn ghost sm" title="Règles" ${U.du({ app: 'rules', gid: v.gid })}>📖</button>${App.isHost ? `<button class="btn ghost sm" title="Retour au salon" ${U.da({ k: 'lobby' })}>🏠</button>` : ''}</div>
+    ${App.status === 'lost' ? '<div class="banner">Connexion perdue, reconnexion…</div>' : ''}
+    ${off.length ? `<div class="banner">Déconnecté : ${off.map(p => E(p.n)).join(', ')}${App.isHost ? ' — attends son retour ou repasse par le Salon.' : ''}</div>` : ''}
+    ${body}
+    ${over && App.isHost ? `<div class="actionbar"><div class="btns"><button class="btn go big" ${U.da({ k: 'again' })}>Rejouer</button><button class="btn big" ${U.da({ k: 'lobby' })}>Changer de jeu</button></div></div>` : ''}
+  </div>`;
+}
+function showRules(gid) {
+  const g = GAMES[gid];
+  const m = document.getElementById('modal');
+  m.innerHTML = `<div class="mbox"><h2>${g.emoji} ${g.name}</h2><div class="rules">${g.rules}</div><button class="btn go" ${U.du({ app: 'close' })}>Compris</button></div>`;
+  m.classList.add('show');
+}
+
+// ---------- événements ----------
+function readName() {
+  const n = (document.getElementById('nm') || {}).value;
+  const name = String(n || App.me.n || '').trim().slice(0, 16);
+  if (!name) { toast('Choisis un pseudo d\'abord'); return null; }
+  App.me.n = name; sset('tablee-me', App.me); return name;
+}
+function appCmd(p) {
+  switch (p.app) {
+    case 'create': if (readName()) becomeHost({ code: genCode(), phase: 'lobby', gid: 'flip', players: [{ pid: App.me.pid, n: App.me.n, on: true }], seats: [], S: null, err: null }); break;
+    case 'join': {
+      if (!readName()) return;
+      const c = String((document.getElementById('code') || {}).value || '').trim().toUpperCase();
+      if (!/^[A-Z]{4}$/.test(c)) { toast('Le code fait 4 lettres'); return; }
+      joinTable(c); break;
+    }
+    case 'resume': { const s = sget('tablee-host'); if (s && s.H) { if (!readName()) return; s.H.players = s.H.players.map(x => Object.assign(x, { on: x.pid === App.me.pid })); becomeHost(s.H); } break; }
+    case 'rejoin': { const l = sget('tablee-last'); if (l && readName()) joinTable(l.code); break; }
+    case 'leave': leave(); break;
+    case 'rules': showRules(p.gid); break;
+    case 'close': document.getElementById('modal').classList.remove('show'); break;
+    case 'copy': {
+      const code = App.view && App.view.code;
+      try { navigator.clipboard.writeText(code).then(() => toast('Code copié : ' + code), () => toast('Code : ' + code)); } catch (e) { toast('Code : ' + code); }
+      break;
+    }
+  }
+}
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-a],[data-u]');
+  if (!el || el.disabled) return;
+  if (ev.target.closest('.lnk') && el !== ev.target.closest('.lnk')) return;
+  ev.stopPropagation();
+  let p;
+  try { p = JSON.parse(el.getAttribute(el.hasAttribute('data-u') ? 'data-u' : 'data-a')); } catch (e) { return; }
+  if (el.hasAttribute('data-u')) {
+    if (p.app) { appCmd(p); return; }
+    const v = App.view; if (!v || !v.g) return;
+    GAMES[v.gid].onUi(App.ui, p, U.redact(v.g, App.me.pid), App.me.pid, g => send({ k: 'g', g }));
+    render(); return;
+  }
+  if (['pick', 'start', 'again', 'lobby', 'opt'].includes(p.k)) send(p);
+  else send({ k: 'g', g: p });
+}, true);
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' && ev.target.id === 'code') appCmd({ app: 'join' });
+  if (ev.key === 'Enter' && ev.target.id === 'nm') appCmd({ app: 'create' });
+  if (ev.key === 'Escape') appCmd({ app: 'close' });
+});
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'nm') App.me.n = ev.target.value;
+  if (ev.target.id === 'code') { ev.target.value = ev.target.value.toUpperCase(); App.codeDraft = ev.target.value; }
+});
+document.getElementById('modal').addEventListener('click', ev => { if (ev.target.id === 'modal') appCmd({ app: 'close' }); });
+
+render();
+Net.init().then(m => { App.mode = m; render(); });
+</script></body></html>
