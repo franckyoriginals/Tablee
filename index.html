@@ -233,6 +233,59 @@ footer{font-size:13px;text-align:center}
 .card.dim{opacity:.35}
 .bidb{min-width:46px}
 .jvin{width:90px;padding:8px 10px;font-size:16px}
+
+.t-fish:after{background:#3aa0ff} .t-codes:after{background:#e0384b} .t-duo:after{background:#3ddc97} .t-navale:after{background:#1d6fb8}
+.fishg,.codes,.navale{display:flex;flex-direction:column;gap:12px}
+/* Poisson Menteur */
+.qcard{background:var(--cream);color:var(--dark);border-radius:var(--r);padding:16px;box-shadow:0 6px 0 var(--cream2),0 10px 30px #0008}
+.qlab{font-size:12px;font-weight:900;text-transform:uppercase;color:#a66a00;letter-spacing:.05em}
+.qtxt{font-size:20px;font-weight:900;line-height:1.25;margin-top:4px}
+.qans{margin-top:10px;padding-top:10px;border-top:2px dashed #e5d3b0;font-size:15px}
+.myfish{border-radius:14px;padding:10px 14px;font-weight:700;font-size:15px}
+.myfish.blue{background:#123a66;border:2px solid #3aa0ff} .myfish.red{background:#5a1a1a;border:2px solid #ff6b4a}
+.ansrow{display:flex;gap:8px;width:100%;max-width:520px}
+.ansrow input{flex:1;min-width:0}
+.answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ans{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.ans.pick{cursor:pointer} .ans.pick:hover{border-color:var(--sun)}
+.ans .aw{font-weight:900;font-size:13px;color:var(--mute)} .ans .at{font-size:16px;font-weight:700}
+.ans .fl{align-self:flex-start;background:var(--sun);color:var(--dark);font-size:12px;font-weight:900;padding:3px 8px;border-radius:8px}
+.ans.red{border-color:#ff6b4a;background:#3a1717} .ans.blue{border-color:#3aa0ff;background:#10294a}
+.ans .plus,.pchip .plus{color:var(--go)}
+/* Mots Secrets */
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.teamcol{border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px;border:2px solid}
+.teamcol.tr{background:#3a1520;border-color:#e0384b} .teamcol.tb{background:#122a4a;border-color:#3a8dff}
+.teamcol h3{font-size:20px} .tm{font-size:14px} .tm em{color:var(--mute)}
+.cscore{display:flex;justify-content:space-between;align-items:center;font-weight:900;gap:8px;flex-wrap:wrap}
+.turnlab{padding:6px 12px;border-radius:99px;background:var(--panel)} .turnlab.tr{background:#e0384b} .turnlab.tb{background:#2f6fdb}
+.cteams{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mute);font-weight:700;flex-wrap:wrap}
+.clue{align-self:center;background:var(--cream);color:var(--dark);padding:8px 16px;border-radius:12px;font-size:18px;box-shadow:0 4px 0 var(--cream2)}
+.clue.tr{outline:3px solid #e0384b} .clue.tb{outline:3px solid #2f6fdb}
+.clue .cn{background:var(--dark);color:var(--cream);border-radius:8px;padding:0 8px;margin-left:4px}
+.grid25{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cw{background:var(--cream);color:var(--dark);border-radius:10px;min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-weight:900;font-size:clamp(9px,2.6vw,15px);box-shadow:0 3px 0 var(--cream2);position:relative;word-break:break-word;line-height:1.1}
+.cw.long{font-size:clamp(8px,2.1vw,13px);word-break:normal;overflow-wrap:anywhere}
+.cw.pick{cursor:pointer} .cw.sel{outline:3px solid var(--sun);transform:translateY(-3px)}
+.cw.kk.kr{box-shadow:inset 0 -8px 0 #e0384b,0 3px 0 var(--cream2)} .cw.kk.kb{box-shadow:inset 0 -8px 0 #2f6fdb,0 3px 0 var(--cream2)}
+.cw.kk.kx{box-shadow:inset 0 -8px 0 #111,0 3px 0 var(--cream2)} .cw.kk.kg{box-shadow:inset 0 -8px 0 #22a55f,0 3px 0 var(--cream2)}
+.cw.kk.k2g{outline:3px solid #22a55f} .cw.kk.k2x{outline:3px solid #111}
+.cw.rv{color:#fff;box-shadow:none} .cw.rv.kr{background:#e0384b} .cw.rv.kb{background:#2f6fdb} .cw.rv.kn{background:#b9a98a;color:#3d3426} .cw.rv.kx{background:#111} .cw.rv.kg{background:#22a55f}
+.cw .nm{position:absolute;top:2px;font-style:normal;font-size:10px;opacity:.7} .cw .nm:first-of-type{left:3px} .cw .nm+.nm{right:3px;left:auto}
+.cnum{font:inherit;font-weight:800;font-size:16px;padding:8px;border-radius:12px;background:#120f1b;color:var(--ink);border:2px solid var(--line)}
+.kg{color:#3ddc97;font-weight:900} .kx{background:#111;color:#fff;padding:0 4px;border-radius:4px}
+/* Bataille navale */
+.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.bwrap{display:flex;flex-direction:column;gap:6px}
+.btitle{font-weight:900}
+.bgrid{display:grid;grid-template-columns:20px repeat(10,minmax(0,1fr));gap:2px;max-width:440px;width:100%}
+.bh{font-size:10px;color:var(--mute);font-weight:800;display:grid;place-items:center}
+.bc{aspect-ratio:1;background:#16355a;border-radius:3px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff}
+.bc.ship{background:#8b95a8}
+.bc.miss{color:#9cc7ff} .bc.hit{background:#ff6b4a} .bc.sunk{background:#8a1c1c}
+.bc.pick{cursor:pointer} .bc.pick:hover{background:#2a5a90}
+.bc.last{outline:2px solid var(--sun)}
+@media (max-width:560px){ .teams{grid-template-columns:1fr} .cw{min-height:48px} }
 </style></head>
 <body><div id="app"></div><div id="toast"></div><div id="modal"></div>
 <script>// ===== Commun =====
@@ -1364,6 +1417,584 @@ var U = {
   };
 })();
 
+// ===== Poisson Menteur (Fish & Cheat) =====
+(function () {
+  // Faits insolites (question / vraie réponse)
+  const QS = [
+    ['Combien de cœurs a une pieuvre ?', '3'],
+    ['De quelle forme sont les crottes de wombat ?', 'Cubiques'],
+    ['Quel animal a des empreintes digitales presque impossibles à distinguer de celles des humains ?', 'Le koala'],
+    ['Pourquoi les loutres de mer se tiennent-elles par la patte en dormant ?', 'Pour ne pas dériver chacune de son côté'],
+    ['Combien d\'yeux a une abeille ?', '5'],
+    ['Quel aliment peut se conserver pratiquement indéfiniment sans se gâter ?', 'Le miel'],
+    ['Pourquoi les flamants roses sont-ils roses ?', 'À cause des pigments de ce qu\'ils mangent (petites crevettes, algues)'],
+    ['De combien la tour Eiffel peut-elle grandir en été ?', 'D\'environ 15 cm, à cause de la dilatation du métal'],
+    ['Que veut dire « Lego » en danois ?', '« Joue bien »'],
+    ['Quel est l\'animal national de l\'Écosse ?', 'La licorne'],
+    ['De quelle couleur étaient les carottes avant le XVIIe siècle ?', 'Violettes (ou jaunes)'],
+    ['Quel mammifère pond des œufs et a un bec de canard ?', 'L\'ornithorynque'],
+    ['D\'où vient le mot « salaire » ?', 'Du sel : les soldats romains recevaient une ration de sel'],
+    ['Sur quelle planète un jour dure-t-il plus longtemps qu\'une année ?', 'Vénus'],
+    ['Combien de temps met la lumière du Soleil pour arriver sur Terre ?', 'Environ 8 minutes'],
+    ['Que fait un paresseux environ une fois par semaine ?', 'Il descend de son arbre pour faire ses besoins'],
+    ['Quel fruit est légèrement radioactif ?', 'La banane (à cause du potassium)'],
+    ['Qui a vécu plus près dans le temps du premier pas sur la Lune que de la construction de la grande pyramide ?', 'Cléopâtre'],
+    ['Quelle célèbre université est plus ancienne que l\'Empire aztèque ?', 'Oxford'],
+    ['Où se trouve le cœur d\'une crevette ?', 'Dans sa tête'],
+    ['Quel mammifère terrestre adulte est incapable de sauter ?', 'L\'éléphant'],
+    ['Quel goût les chats sont-ils incapables de percevoir ?', 'Le sucré'],
+    ['Combien d\'os a un requin ?', 'Aucun : son squelette est en cartilage'],
+    ['Comment la grenouille des bois survit-elle à l\'hiver au Canada ?', 'Elle gèle presque entièrement puis dégèle au printemps'],
+    ['Quel minuscule animal a survécu à une exposition directe au vide spatial ?', 'Le tardigrade'],
+    ['Que sécrète l\'hippopotame qui lui sert de crème solaire ?', 'Un liquide rougeâtre, surnommé « sueur de sang »'],
+    ['Quel pays possède le plus de lacs au monde ?', 'Le Canada'],
+    ['Comment s\'appelle l\'embout en plastique au bout d\'un lacet ?', 'Un ferret (ou aiguillette)'],
+    ['Comment appelle-t-on la peur des mots trop longs ?', 'L\'hippopotomonstrosesquippedaliophobie'],
+    ['Que se passe-t-il pour la taille des astronautes dans l\'espace ?', 'Ils grandissent de quelques centimètres (la colonne s\'étire)'],
+    ['Quel oiseau a des yeux plus gros que son cerveau ?', 'L\'autruche'],
+    ['De quelle couleur est la peau d\'un ours polaire ?', 'Noire'],
+    ['Combien d\'heures par jour un koala dort-il environ ?', 'Environ 20 heures'],
+    ['Quelle longueur peut atteindre la langue d\'une girafe ?', 'Environ 50 cm'],
+    ['Combien de dents peut avoir un escargot ?', 'Des milliers, rangées sur une sorte de langue râpeuse'],
+    ['Combien de langues parle-t-on en Papouasie-Nouvelle-Guinée ?', 'Plus de 800'],
+    ['Quel pays a le plus de fuseaux horaires, territoires d\'outre-mer compris ?', 'La France (12)'],
+    ['Avec quel pays la France partage-t-elle sa plus longue frontière terrestre ?', 'Le Brésil (par la Guyane)'],
+    ['Quel est le seul pays dont le drapeau n\'est pas rectangulaire ?', 'Le Népal'],
+    ['Quel organe humain peut repousser en partie après une ablation ?', 'Le foie'],
+    ['Quel ingrédient contenait la recette originale du Coca-Cola ?', 'De l\'extrait de feuille de coca (donc de la cocaïne)'],
+    ['Comment était vendu le ketchup aux États-Unis dans les années 1830 ?', 'Comme un médicament'],
+    ['Quelle armée a perdu une « guerre » contre des émeus en 1932 ?', 'L\'armée australienne'],
+    ['Qui a été le « maire » honoraire de la ville de Talkeetna, en Alaska, pendant environ 20 ans ?', 'Un chat nommé Stubbs'],
+    ['Quel animal a été fait chevalier par la garde royale norvégienne ?', 'Un manchot, Sir Nils Olav'],
+    ['Quel insecte peut survivre environ une semaine sans tête ?', 'La blatte (cafard)'],
+    ['Combien pèse un nuage cumulus moyen ?', 'Environ 500 tonnes'],
+    ['Qu\'y a-t-il de plus sur Terre que d\'étoiles dans la Voie lactée ?', 'Des arbres'],
+    ['Combien de temps dure une journée sur Mars ?', 'Environ 24 h 37 min'],
+    ['Quel animal d\'élevage est l\'un des plus proches parents vivants du T. rex ?', 'Le poulet'],
+    ['De quelle couleur est la « boîte noire » d\'un avion ?', 'Orange'],
+    ['Que les astronautes d\'Apollo ont-ils laissé en grande quantité sur la Lune ?', 'Des sacs d\'excréments'],
+    ['Quel aliment évite-t-on à bord des stations spatiales à cause des miettes ?', 'Le pain (remplacé par des tortillas)'],
+    ['Quel sport a été pratiqué sur la Lune en 1971 ?', 'Le golf'],
+    ['Qu\'est-ce qu\'Albert Einstein a refusé en 1952 ?', 'La présidence d\'Israël'],
+    ['Combien de temps a duré le plus long hoquet connu ?', 'Environ 68 ans'],
+    ['Combien de temps a duré la guerre la plus courte de l\'histoire (Zanzibar, 1896) ?', 'Environ 38 minutes'],
+    ['De quelle couleur est le sang des homards ?', 'Bleu'],
+    ['Comment le cheval arrive-t-il à dormir debout ?', 'Il verrouille les articulations de ses pattes'],
+    ['Combien de compartiments a l\'estomac d\'une vache ?', '4'],
+    ['Lequel est une vraie baie pour les botanistes : la fraise, la framboise ou la banane ?', 'La banane'],
+    ['Comment s\'appelle l\'espace entre les deux sourcils ?', 'La glabelle'],
+    ['Quel animal peut tourner la tête de près de 270 degrés ?', 'Le hibou (la chouette)'],
+    ['Quelle partie de leur corps les étoiles de mer peuvent-elles faire sortir pour digérer ?', 'Leur estomac'],
+    ['À poids égal, le fil d\'araignée est plus résistant que quel métal ?', 'L\'acier'],
+  ];
+
+  const nm = (S, p) => S.names[p] || '?';
+  const others = S => S.order.filter((p, i) => i !== S.gi);
+  const guesser = S => S.order[S.gi];
+
+  function newTurn(S) {
+    if (!S.qdeck.length) S.qdeck = U.shuffle(QS.map((_, i) => i));
+    S.qi = S.qdeck.pop();
+    const ot = others(S);
+    const blue = ot[Math.floor(Math.random() * ot.length)];
+    S.roles = {}; ot.forEach(p => S.roles[p] = p === blue ? 'blue' : 'red');
+    S.ans = {}; S.flipped = []; S.gain = null; S.phase = 'write'; S.busted = false;
+    U.log(S, `Tour ${S.turnN + 1}/${S.total} : ${nm(S, guesser(S))} devine.`);
+  }
+  function endTurn(S, busted) {
+    const ot = others(S);
+    const reds = ot.filter(p => S.roles[p] === 'red');
+    const redsFlipped = reds.filter(p => S.flipped.includes(p)).length;
+    const unflipped = reds.length - redsFlipped;
+    const g = {}; ot.forEach(p => g[p] = 0);
+    g[guesser(S)] = busted ? 0 : redsFlipped + (redsFlipped === reds.length ? 1 : 0);
+    reds.forEach(p => { if (!S.flipped.includes(p)) g[p] = 1; });
+    const blue = ot.find(p => S.roles[p] === 'blue');
+    g[blue] = unflipped;
+    for (const p in g) S.scores[p] += g[p];
+    S.gain = g; S.busted = busted; S.phase = 'reveal';
+  }
+
+  GAMES.fish = {
+    id: 'fish', name: 'Poisson Menteur', emoji: '🐟', tag: 'Une question insolite, une seule vraie réponse. Démasque les menteurs !',
+    min: 3, max: 10,
+    opts: [{ k: 'tours', label: 'Tours', ch: [['1', '1 fois chacun'], ['2', '2 fois chacun']], def: '1' }],
+    init(players, opts) {
+      const S = { order: players.map(p => p.pid), names: {}, scores: {}, gi: Math.floor(Math.random() * players.length), turnN: 0, total: players.length * (+((opts && opts.tours) || 1)), qdeck: [], log: [], win: null };
+      players.forEach(p => { S.names[p.pid] = p.n; S.scores[p.pid] = 0; });
+      newTurn(S); return S;
+    },
+    act(S, pid, a) {
+      const g = guesser(S);
+      switch (a.k) {
+        case 'answer': {
+          if (S.phase !== 'write' || pid === g || !S.roles[pid]) return 'Pas maintenant';
+          const t = String(a.t || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+          if (!t) return 'Écris une réponse';
+          S.ans[pid] = t;
+          if (others(S).every(p => S.ans[p])) { S.phase = 'guess'; S.shuf = U.shuffle(others(S).slice()); U.log(S, 'Toutes les réponses sont là !'); }
+          return null;
+        }
+        case 'flip': {
+          if (S.phase !== 'guess' || pid !== g) return "C'est au devineur de jouer";
+          if (!S.roles[a.to] || S.flipped.includes(a.to)) return 'Joueur invalide';
+          S.flipped.push(a.to);
+          if (S.roles[a.to] === 'blue') {
+            const redsLeft = others(S).some(p => S.roles[p] === 'red' && !S.flipped.includes(p));
+            U.log(S, `🔵 ${nm(S, a.to)} était le poisson bleu !${redsLeft ? ' Le devineur perd ses points du tour.' : ''}`);
+            endTurn(S, redsLeft); return null;
+          }
+          U.log(S, `🔴 ${nm(S, a.to)} mentait !`);
+          if (others(S).filter(p => S.roles[p] === 'red').every(p => S.flipped.includes(p))) { U.log(S, '🎯 Tous les menteurs démasqués : +1 bonus !'); endTurn(S, false); }
+          return null;
+        }
+        case 'stop':
+          if (S.phase !== 'guess' || pid !== g) return "C'est au devineur de jouer";
+          U.log(S, `${nm(S, g)} s'arrête et encaisse.`); endTurn(S, false); return null;
+        case 'next':
+          if (S.phase !== 'reveal') return 'Pas maintenant';
+          S.turnN++;
+          if (S.turnN >= S.total) {
+            const max = Math.max(...S.order.map(p => S.scores[p]));
+            S.phase = 'gameEnd'; S.win = S.order.filter(p => S.scores[p] === max); return null;
+          }
+          S.gi = (S.gi + 1) % S.order.length; newTurn(S); return null;
+      }
+      return 'Action inconnue';
+    },
+    view(S) {
+      const g = guesser(S), pub = S.phase === 'reveal' || S.phase === 'gameEnd';
+      const priv = {};
+      if (!pub) others(S).forEach(p => priv[p] = { a: QS[S.qi][1], role: S.roles[p] });
+      const ready = {}; others(S).forEach(p => ready[p] = !!S.ans[p]);
+      return {
+        order: S.order, names: S.names, scores: S.scores, guesser: g, turnN: S.turnN, total: S.total, phase: S.phase,
+        q: QS[S.qi][0], answer: pub ? QS[S.qi][1] : null, roles: pub ? S.roles : null, priv,
+        ans: S.phase === 'write' ? null : S.shuf.map(p => ({ p, t: S.ans[p] })), ready, flipped: S.flipped,
+        flipRoles: Object.fromEntries(S.flipped.map(p => [p, S.roles[p]])), gain: S.gain, busted: S.busted, log: S.log, win: S.win,
+      };
+    },
+    render(v, me, ui) {
+      const E = U.esc, N = p => E(v.names[p] || '?');
+      const isG = v.guesser === me, inG = v.order.includes(me);
+      const pv = v.priv && v.priv[me];
+      let h = `<div class="fishg"><div class="infobar"><span>Tour <b>${v.turnN + 1}</b>/${v.total}</span><span>Devineur : <b>${N(v.guesser)}</b></span></div>`;
+      h += '<div class="players">' + [...v.order].sort((a, b) => v.scores[b] - v.scores[a]).map(p => `<div class="pchip${p === me ? ' me' : ''}${p === v.guesser ? ' turn' : ''}"><span class="nm">${p === v.guesser ? '🎣 ' : ''}${N(p)}</span><span>${v.scores[p]} pt${v.scores[p] > 1 ? 's' : ''}</span>${v.phase === 'write' && p !== v.guesser ? `<span class="dot">${v.ready[p] ? '✓' : '…'}</span>` : ''}</div>`).join('') + '</div>';
+      h += `<div class="qcard"><div class="qlab">Question</div><div class="qtxt">${E(v.q)}</div>${pv ? `<div class="qans">Vraie réponse : <b>${E(pv.a)}</b></div>` : ''}${v.answer ? `<div class="qans">Vraie réponse : <b>${E(v.answer)}</b></div>` : ''}</div>`;
+      if (pv && v.phase !== 'reveal') h += `<div class="myfish ${pv.role}">${pv.role === 'blue' ? '🔵 Tu es le <b>poisson bleu</b> : donne la VRAIE réponse (avec tes mots) et fais croire que tu mens !' : '🔴 Tu es un <b>poisson rouge</b> : invente une fausse réponse crédible.'}</div>`;
+      let bar = '';
+      if (v.phase === 'write') {
+        if (isG) bar = '<div class="prompt wait">Les autres préparent leurs réponses… Lis la question à voix haute si vous êtes en appel !</div>';
+        else if (pv && !v.ready[me]) bar = `<div class="prompt">Ta réponse :</div><div class="ansrow"><input id="fans" maxlength="90" autocomplete="off" placeholder="${pv.role === 'blue' ? 'La vraie réponse, à ta façon' : 'Ton mensonge le plus crédible'}" data-enter="fsend"><button id="fsend" class="btn go" ${U.du({ send: 1 })}>Envoyer</button></div>`;
+        else bar = '<div class="prompt wait">Réponse envoyée ✓ En attente des autres…</div>';
+      }
+      if (v.ans) {
+        h += '<div class="answers">' + v.ans.map(x => {
+          const f = v.flipRoles[x.p] || (v.roles && v.roles[x.p]);
+          const canFlip = isG && v.phase === 'guess' && !v.flipped.includes(x.p);
+          return `<div class="ans${f ? ' ' + f : ''}${canFlip ? ' pick' : ''}${v.flipped.includes(x.p) ? ' flipped' : ''}" ${canFlip ? U.da({ k: 'flip', to: x.p }) : ''}>
+            <div class="aw">${N(x.p)}${f ? (f === 'blue' ? ' 🔵' : ' 🔴') : ''}${v.gain && v.gain[x.p] ? ` <span class="plus">+${v.gain[x.p]}</span>` : ''}</div><div class="at">« ${E(x.t)} »</div>${canFlip ? '<div class="fl">Démasquer</div>' : ''}</div>`;
+        }).join('') + '</div>';
+      }
+      if (v.phase === 'guess') {
+        const nRed = v.flipped.filter(p => v.flipRoles[p] === 'red').length;
+        bar = isG ? `<div class="prompt">Touche un joueur que tu crois menteur. ${nRed ? `Tu as déjà <b>${nRed}</b> point${nRed > 1 ? 's' : ''}.` : ''}</div><div class="btns"><button class="btn stop" ${U.da({ k: 'stop' })}>Je m'arrête (${nRed} pt${nRed > 1 ? 's' : ''})</button></div>`
+          : `<div class="prompt wait"><b>${N(v.guesser)}</b> cherche les menteurs…</div>`;
+      }
+      if (v.phase === 'reveal') bar = `<div class="summary"><h3>${v.busted ? `🔵 Raté ! ${N(v.guesser)} a retourné le poisson bleu` : `${N(v.guesser)} marque ${v.gain[v.guesser]} point${v.gain[v.guesser] > 1 ? 's' : ''}`}</h3>${inG ? `<button class="btn go big" ${U.da({ k: 'next' })}>${v.turnN + 1 >= v.total ? 'Voir le résultat' : 'Tour suivant'}</button>` : ''}</div>`;
+      if (v.phase === 'gameEnd') bar = `<div class="summary"><h3>🏆 ${v.win.map(N).join(' & ')} gagne !</h3></div>`;
+      h += `<div class="actionbar">${bar}</div>`;
+      h += `<div class="log">${v.log.slice().reverse().map(l => `<div>${E(l)}</div>`).join('')}</div></div>`;
+      return h;
+    },
+    onUi(ui, p, v, me, sendG) {
+      if (p.send) { const el = document.getElementById('fans'); const t = el && el.value.trim(); if (!t) return; sendG({ k: 'answer', t }); el.value = ''; }
+    },
+    _t: { QS },
+    rules: `
+<p><b>But :</b> marquer le plus de points en démasquant les menteurs… ou en mentant bien.</p>
+<p>À chaque tour, un joueur est le <b>devineur</b> 🎣. Les autres voient la question <b>et sa vraie réponse</b>, et reçoivent un poisson secret : un seul <b>poisson bleu</b> 🔵, tous les autres <b>rouges</b> 🔴.</p>
+<p>Les poissons rouges inventent une <b>fausse réponse crédible</b>. Le poisson bleu donne <b>la vraie</b> (avec ses mots).</p>
+<p>Le devineur démasque les joueurs un par un : chaque poisson rouge trouvé = <b>+1</b>. Il peut s'arrêter quand il veut. S'il trouve tous les rouges : <b>+1 bonus</b>. S'il tombe sur le bleu avant la fin : <b>0 point</b> pour son tour.</p>
+<p>Chaque poisson rouge pas démasqué gagne <b>+1</b>. Le poisson bleu gagne <b>+1 par rouge</b> pas démasqué.</p>
+<p>Idéal avec un appel vocal : chacun peut défendre sa réponse à l'oral !</p>`,
+  };
+})();
+
+// ===== Mots Secrets (Codenames) : classique & Duo =====
+(function () {
+  const WORDS = ('AFRIQUE AIGLE AIGUILLE AILE AIR ALPES AMOUR ANCRE ANGE ANNEAU ARAIGNÉE ARBRE ARC ARGENT ASTRONAUTE AVION AVOCAT BAGUE BALEINE BALLE BALLON BANANE BANQUE BARBE BARRE BATEAU BATTERIE BÉBÉ BERCEAU BIBERON BIÈRE BILLET BLÉ BOIS BOMBE BOTTE BOUCHE BOUCHON BOUGIE BOULE BOUTEILLE BOUTON BRAS BRIQUE BROSSE BUREAU CABINE CADRE CAFÉ CAMION CANARD CANNE CANON CAPITAINE CARTE CASINO CASQUE CELLULE CENTAURE CERCLE CHAÎNE CHAMBRE CHAMP CHAMPAGNE CHAPEAU CHARGE CHÂTEAU CHAT CHEF CHEMISE CHÈVRE CHEVAL CHIEN CHINE CHOCOLAT CIEL CINÉMA CIRQUE CLÉ CLOCHE CLOU CLUB CODE COEUR COL COLLE COMÈTE CONCERT COQ CORDE CORNE COSTUME COUPE COURANT COURONNE COUTEAU CRABE CRAYON CRÈME CRISTAL CROIX CUISINE DAME DÉ DENT DÉSERT DIAMANT DINOSAURE DOCTEUR DRAGON DRAPEAU ÉCHELLE ÉCOLE ÉCRAN ÉGLISE ÉLÉPHANT ÉPÉE ÉPICE ÉTOILE FANTÔME FER FERME FEU FEUILLE FIL FILET FLÈCHE FLEUR FORÊT FORT FOUR FRANCE FROMAGE FUSÉE GANT GARDE GÂTEAU GÉANT GLACE GOLF GRÂCE GUERRE GUITARE HÉLICE HERBE HIBOU HÔPITAL HÔTEL HUILE ÎLE INDIEN JARDIN JEU JOUR JUMELLES JUPITER LAIT LAMPE LANCE LAPIN LASER LETTRE LICORNE LIEN LIGNE LION LIT LIVRE LOUP LUNE LUNETTES MACHINE MAGIE MAIN MAISON MARCHE MARIN MARQUE MASQUE MÉDECIN MER MÈTRE MIEL MINE MINEUR MIROIR MODE MOINE MONTAGNE MONTRE MORT MOTEUR MOUCHE MOULE MUSIQUE NEIGE NEZ NID NINJA NOTE NUIT OEIL OEUF OISEAU OMBRE OPÉRA OR ORANGE OREILLE ORGUE OURS PAGE PAILLE PALAIS PALME PANDA PAPIER PARACHUTE PARC PARIS PASSE PÂTE PATRON PÊCHE PEINTRE PERLE PIANO PIED PIERRE PILE PILOTE PINCE PIRATE PISTE PLAGE PLANCHE PLANTE PLAT PLUME POÊLE POINT POISON POISSON POLICE POMME PONT PORTE POSTE POUCE POUDRE POULE PRINCESSE PRISON PYRAMIDE QUARTIER RACINE RADIO RAYON REINE REQUIN RÊVE RIZ ROBE ROBOT ROCHE ROI ROME ROSE ROUE RUBAN SABLE SAC SAPIN SATELLITE SAUT SCIE SÉRIE SERPENT SIRÈNE SKI SOLDAT SOLEIL SOUPE SOURIS SPHINX STADE STATION STYLO SUCRE TABLE TACHE TAMBOUR TÉLÉPHONE TEMPLE TENNIS TERRE TÊTE THÉ TIGRE TIMBRE TOMATE TORTUE TOUR TRAIN TRÉSOR TROMPE TUBE TUNNEL VAGUE VAMPIRE VASE VENT VERRE VIN VIRUS VOITURE VOL VOLCAN ZÈBRE POUTINE ÉRABLE HOCKEY CASTOR CANOT CABANE').split(' ');
+  const nm = (S, p) => S.names[p] || '?';
+  const pick25 = () => U.shuffle(WORDS.slice()).slice(0, 25);
+  const TN = { r: 'Rouges', b: 'Bleus' };
+  const other = t => t === 'r' ? 'b' : 'r';
+  const card = (w, cls, attrs) => `<div class="cw ${cls}${w.length > 8 ? ' long' : ''}" ${attrs || ''}><span>${U.esc(w)}</span></div>`;
+  const clueForm = () => `<div class="ansrow"><input id="cw" maxlength="30" autocomplete="off" placeholder="Indice (un mot)" data-enter="csend"><select id="cn" class="cnum">${Array.from({ length: 10 }, (_, i) => `<option value="${i}"${i === 1 ? ' selected' : ''}>${i}</option>`).join('')}</select><button id="csend" class="btn go" ${U.du({ clue: 1 })}>Donner</button></div>`;
+  function sendClue(sendG) {
+    const w = document.getElementById('cw'), n = document.getElementById('cn');
+    const t = w && w.value.trim(); if (!t) return;
+    sendG({ k: 'clue', w: t, n: +n.value }); w.value = '';
+  }
+
+  // ---------- classique ----------
+  function teamOf(S, p) { return S.team[p]; }
+  function deal(S) {
+    S.words = pick25(); S.start = Math.random() < .5 ? 'r' : 'b';
+    S.key = U.shuffle([...Array(9).fill(S.start), ...Array(8).fill(other(S.start)), ...Array(7).fill('n'), 'x']);
+    S.rev = Array(25).fill(false); S.turn = S.start; S.phase = 'clue'; S.clue = null; S.left = 0;
+    U.log(S, `Les ${TN[S.start]} commencent (9 agents à trouver contre 8).`);
+  }
+  function remaining(S, t) { return S.key.filter((k, i) => k === t && !S.rev[i]).length; }
+  function switchTurn(S) { S.turn = other(S.turn); S.phase = 'clue'; S.clue = null; S.left = 0; }
+
+  GAMES.codes = {
+    id: 'codes', name: 'Mots Secrets', emoji: '🕵️', tag: 'Deux équipes, deux maîtres-espions, un mot d\'indice pour tout relier.',
+    min: 4, max: 16,
+    init(players) {
+      const S = { order: players.map(p => p.pid), names: {}, team: {}, spy: { r: null, b: null }, phase: 'teams', log: [], win: null };
+      players.forEach((p, i) => { S.names[p.pid] = p.n; S.team[p.pid] = i % 2 ? 'b' : 'r'; });
+      U.log(S, 'Choisissez vos équipes et vos maîtres-espions.');
+      return S;
+    },
+    act(S, pid, a) {
+      if (!S.order.includes(pid)) return 'Tu ne joues pas';
+      switch (a.k) {
+        case 'join': {
+          if (S.phase !== 'teams') return 'La partie a commencé';
+          if (a.team !== 'r' && a.team !== 'b') return 'Équipe invalide';
+          for (const t of ['r', 'b']) if (S.spy[t] === pid) S.spy[t] = null;
+          S.team[pid] = a.team;
+          if (a.spy) { if (S.spy[a.team]) return 'Il y a déjà un maître-espion dans cette équipe'; S.spy[a.team] = pid; }
+          return null;
+        }
+        case 'go': {
+          if (S.phase !== 'teams') return 'Déjà lancé';
+          for (const t of ['r', 'b']) {
+            if (!S.spy[t]) return `Il manque un maître-espion chez les ${TN[t]}`;
+            if (!S.order.some(p => S.team[p] === t && p !== S.spy[t])) return `Il faut au moins un agent chez les ${TN[t]}`;
+          }
+          deal(S); return null;
+        }
+        case 'clue': {
+          if (S.phase !== 'clue' || S.spy[S.turn] !== pid) return "Ce n'est pas à toi de donner l'indice";
+          const w = String(a.w || '').trim().slice(0, 30); if (!w) return 'Écris un indice';
+          const n = a.n; if (!Number.isInteger(n) || n < 0 || n > 9) return 'Nombre invalide';
+          S.clue = { w, n }; S.left = n === 0 ? 99 : n + 1; S.phase = 'guess';
+          U.log(S, `${nm(S, pid)} (${TN[S.turn]}) : « ${w} » ${n}`); return null;
+        }
+        case 'guess': {
+          if (S.phase !== 'guess' || teamOf(S, pid) !== S.turn || S.spy[S.turn] === pid) return "Ce n'est pas ton tour de deviner";
+          const i = a.i; if (!Number.isInteger(i) || i < 0 || i > 24 || S.rev[i]) return 'Mot invalide';
+          S.rev[i] = true; const k = S.key[i];
+          const w = S.words[i];
+          if (k === 'x') { U.log(S, `💀 « ${w} » était l'ASSASSIN ! Les ${TN[other(S.turn)]} gagnent.`); S.phase = 'gameEnd'; S.win = other(S.turn); return null; }
+          if (k === S.turn) {
+            U.log(S, `✅ « ${w} » : bien joué !`);
+            if (!remaining(S, S.turn)) { S.phase = 'gameEnd'; S.win = S.turn; U.log(S, `🏆 Les ${TN[S.turn]} ont trouvé tous leurs agents !`); return null; }
+            S.left--; if (S.left <= 0) switchTurn(S); return null;
+          }
+          if (k === 'n') U.log(S, `😐 « ${w} » : simple passant.`);
+          else {
+            U.log(S, `❌ « ${w} » était aux ${TN[k]} !`);
+            if (!remaining(S, k)) { S.phase = 'gameEnd'; S.win = k; U.log(S, `🏆 Les ${TN[k]} ont tous leurs agents !`); return null; }
+          }
+          switchTurn(S); return null;
+        }
+        case 'pass':
+          if (S.phase !== 'guess' || teamOf(S, pid) !== S.turn || S.spy[S.turn] === pid) return 'Pas maintenant';
+          U.log(S, `${nm(S, pid)} passe.`); switchTurn(S); return null;
+      }
+      return 'Action inconnue';
+    },
+    view(S) {
+      const v = { order: S.order, names: S.names, team: S.team, spy: S.spy, phase: S.phase, log: S.log, win: S.win };
+      if (S.phase === 'teams') return v;
+      Object.assign(v, { words: S.words, rk: S.key.map((k, i) => S.rev[i] || S.phase === 'gameEnd' ? k : null), rev: S.rev, turn: S.turn, clue: S.clue, left: S.left, start: S.start, rem: { r: remaining(S, 'r'), b: remaining(S, 'b') } });
+      v.priv = {}; if (S.phase !== 'gameEnd') for (const t of ['r', 'b']) v.priv[S.spy[t]] = { key: S.key };
+      return v;
+    },
+    render(v, me, ui) {
+      const E = U.esc, N = p => E(v.names[p] || '?');
+      const myT = v.team[me], amSpy = v.spy.r === me || v.spy.b === me;
+      let h = '<div class="codes">';
+      if (v.phase === 'teams') {
+        const col = t => `<div class="teamcol t${t}"><h3>${TN[t]}</h3>
+          <div class="tm">🕶️ Maître-espion : ${v.spy[t] ? `<b>${N(v.spy[t])}</b>` : '<em>personne</em>'}</div>
+          <div class="tm">Agents : ${v.order.filter(p => v.team[p] === t && v.spy[t] !== p).map(N).join(', ') || '<em>personne</em>'}</div>
+          <div class="btns"><button class="btn sm" ${U.da({ k: 'join', team: t })}>Rejoindre</button><button class="btn sm ghost" ${U.da({ k: 'join', team: t, spy: true })}>Être l'espion</button></div></div>`;
+        h += `<div class="teams">${col('r')}${col('b')}</div><div class="actionbar"><div class="prompt">Chaque équipe : 1 maître-espion (voit la grille secrète) + au moins 1 agent.</div><button class="btn go big" ${U.da({ k: 'go' })}>C'est parti !</button></div>`;
+        return h + `<div class="log">${v.log.slice().reverse().map(l => `<div>${E(l)}</div>`).join('')}</div></div>`;
+      }
+      const key = v.priv && v.priv[me] ? v.priv[me].key : null;
+      const canGuess = v.phase === 'guess' && myT === v.turn && !amSpy;
+      h += `<div class="cscore"><span class="sr">🔴 ${v.rem.r} restants</span><span class="turnlab t${v.turn}">${v.phase === 'gameEnd' ? `🏆 Les ${TN[v.win]} gagnent !` : `Tour des ${TN[v.turn]}`}</span><span class="sb">🔵 ${v.rem.b} restants</span></div>`;
+      h += `<div class="cteams"><span class="tr">🔴 ${v.order.filter(p => v.team[p] === 'r').map(p => (v.spy.r === p ? '🕶️' : '') + N(p)).join(', ')}</span><span class="tb">🔵 ${v.order.filter(p => v.team[p] === 'b').map(p => (v.spy.b === p ? '🕶️' : '') + N(p)).join(', ')}</span></div>`;
+      if (v.clue) h += `<div class="clue t${v.turn}">Indice : <b>${E(v.clue.w)}</b> <span class="cn">${v.clue.n}</span>${v.phase === 'guess' && v.left < 50 ? ` <em>(encore ${v.left} essai${v.left > 1 ? 's' : ''})</em>` : ''}</div>`;
+      h += '<div class="grid25">' + v.words.map((w, i) => {
+        const r = v.rk[i]; let cls = r ? 'rv k' + r : (key ? 'kk k' + key[i] : '');
+        if (r && v.phase === 'gameEnd' && !v.rev[i]) cls = 'kk k' + r;
+        if (canGuess && !v.rev[i]) cls += ' pick' + (ui.sel === i ? ' sel' : '');
+        return card(w, cls, canGuess && !v.rev[i] ? U.du({ sel: i }) : '');
+      }).join('') + '</div>';
+      let bar = '';
+      if (v.phase === 'clue') bar = v.spy[v.turn] === me ? `<div class="prompt">Donne un indice d'un mot + le nombre de mots qu'il relie.</div>${clueForm()}` : `<div class="prompt wait"><b>${N(v.spy[v.turn])}</b> réfléchit à un indice…</div>`;
+      else if (v.phase === 'guess') bar = canGuess ? `<div class="prompt">${ui.sel != null ? `Valider <b>${E(v.words[ui.sel])}</b> ?` : 'Touche un mot, puis valide.'}</div><div class="btns">${ui.sel != null ? `<button class="btn go" ${U.du({ ok: 1 })}>Valider</button>` : ''}<button class="btn ghost" ${U.da({ k: 'pass' })}>Finir le tour</button></div>` : `<div class="prompt wait">Les ${TN[v.turn]} devinent…</div>`;
+      h += `<div class="actionbar">${bar}</div>`;
+      h += `<div class="log">${v.log.slice().reverse().map(l => `<div>${E(l)}</div>`).join('')}</div></div>`;
+      return h;
+    },
+    onUi(ui, p, v, me, sendG) {
+      if (p.sel !== undefined) { ui.sel = ui.sel === p.sel ? null : p.sel; return; }
+      if (p.ok && ui.sel != null) { sendG({ k: 'guess', i: ui.sel }); ui.sel = null; return; }
+      if (p.clue) sendClue(sendG);
+    },
+    _t: { WORDS },
+    rules: `
+<p><b>But :</b> trouver tous les mots de ton équipe avant l'autre.</p>
+<p>25 mots. Chaque équipe a un <b>maître-espion</b> 🕶️ qui voit la grille secrète : les mots rouges, bleus, les passants (neutres) et <b>l'assassin</b> 💀.</p>
+<p>À son tour, le maître-espion donne <b>un seul mot + un nombre</b> (ex. « Océan 3 »). Ses agents touchent les mots qu'ils pensent liés. Ils ont droit au nombre + 1 essai. 0 = essais illimités.</p>
+<p>Bon mot : on continue. Passant ou mot adverse : fin du tour. <b>Assassin : défaite immédiate.</b></p>
+<p>L'équipe qui commence a 9 mots à trouver, l'autre 8.</p>`,
+  };
+
+  // ---------- Duo ----------
+  function duoKeys() {
+    const cats = U.shuffle([...Array(3).fill('gg'), ...Array(5).fill('gn'), ...Array(5).fill('ng'), 'gx', 'xg', 'xx', 'xn', 'nx', ...Array(7).fill('nn')]);
+    return [cats.map(c => c[0]), cats.map(c => c[1])];
+  }
+  const greenCount = S => S.keys[0].filter((k, i) => k === 'g' || S.keys[1][i] === 'g').length;
+  const foundN = S => S.found.filter(Boolean).length;
+  const sideOf = (S, p) => S.order.indexOf(p);
+  function leftOnSide(S, s) { return S.keys[s].filter((k, i) => k === 'g' && !S.found[i]).length; }
+  function nextGiver(S) {
+    const cand = 1 - S.giver;
+    S.giver = leftOnSide(S, cand) ? cand : (leftOnSide(S, S.giver) ? S.giver : cand);
+  }
+  function endDuoTurn(S) {
+    S.tokens--; S.guessed = 0; S.clue = null;
+    if (S.tokens <= 0) { S.phase = 'sudden'; U.log(S, '⏳ Plus de tours ! Mort subite : chacun peut toucher un mot vert de son partenaire, sans indice. Une erreur = défaite.'); return; }
+    nextGiver(S); S.phase = 'clue';
+  }
+
+  GAMES.duo = {
+    id: 'duo', name: 'Mots Secrets Duo', emoji: '🤝', tag: 'À deux, en coopération : trouvez les 15 agents en 9 tours.',
+    min: 2, max: 2,
+    init(players) {
+      const S = { order: players.map(p => p.pid), names: {}, words: pick25(), keys: duoKeys(), found: Array(25).fill(false), neu: [Array(25).fill(false), Array(25).fill(false)], tokens: 9, giver: Math.floor(Math.random() * 2), phase: 'clue', clue: null, guessed: 0, log: [], win: null };
+      players.forEach(p => S.names[p.pid] = p.n);
+      U.log(S, `Trouvez les 15 agents en 9 tours. ${nm(S, S.order[S.giver])} donne le premier indice.`);
+      return S;
+    },
+    act(S, pid, a) {
+      const s = sideOf(S, pid); if (s < 0) return 'Tu ne joues pas';
+      switch (a.k) {
+        case 'clue': {
+          if (S.phase !== 'clue' || s !== S.giver) return "Ce n'est pas à toi de donner l'indice";
+          const w = String(a.w || '').trim().slice(0, 30); if (!w) return 'Écris un indice';
+          const n = a.n; if (!Number.isInteger(n) || n < 0 || n > 9) return 'Nombre invalide';
+          S.clue = { w, n }; S.phase = 'guess'; S.guessed = 0;
+          U.log(S, `${nm(S, pid)} : « ${w} » ${n}`); return null;
+        }
+        case 'guess': {
+          const i = a.i; if (!Number.isInteger(i) || i < 0 || i > 24) return 'Mot invalide';
+          if (S.phase === 'sudden') {
+            const ks = 1 - s; // la clé du partenaire
+            if (S.found[i] || S.neu[ks][i]) return 'Mot déjà joué';
+            if (S.keys[ks][i] === 'g') { S.found[i] = true; U.log(S, `✅ « ${S.words[i]} » !`); if (foundN(S) >= greenCount(S)) { S.phase = 'gameEnd'; S.win = true; U.log(S, '🏆 Les 15 agents sont trouvés !'); } return null; }
+            S.phase = 'gameEnd'; S.win = false; U.log(S, `💀 « ${S.words[i]} » n'était pas un agent. Défaite !`); return null;
+          }
+          if (S.phase !== 'guess' || s === S.giver) return "Ce n'est pas à toi de deviner";
+          const g = S.giver;
+          if (S.found[i] || S.neu[g][i]) return 'Mot déjà joué';
+          const k = S.keys[g][i];
+          if (k === 'x') { S.phase = 'gameEnd'; S.win = false; U.log(S, `💀 « ${S.words[i]} » était un ASSASSIN. Défaite !`); return null; }
+          if (k === 'g') {
+            S.found[i] = true; S.guessed++; U.log(S, `✅ « ${S.words[i]} » !`);
+            if (foundN(S) >= greenCount(S)) { S.phase = 'gameEnd'; S.win = true; U.log(S, '🏆 Les 15 agents sont trouvés !'); return null; }
+            if (!leftOnSide(S, g)) endDuoTurn(S);
+            return null;
+          }
+          S.neu[g][i] = true; U.log(S, `😐 « ${S.words[i]} » : passant.`); endDuoTurn(S); return null;
+        }
+        case 'stop':
+          if (S.phase !== 'guess' || s === S.giver) return 'Pas maintenant';
+          if (!S.guessed) return 'Devine au moins un mot avant de t\'arrêter';
+          endDuoTurn(S); return null;
+      }
+      return 'Action inconnue';
+    },
+    view(S) {
+      const priv = {}; if (S.phase !== 'gameEnd') S.order.forEach((p, s) => priv[p] = { key: S.keys[s] });
+      return { order: S.order, names: S.names, words: S.words, found: S.found, neu: S.neu, tokens: S.tokens, giver: S.giver, phase: S.phase, clue: S.clue, guessed: S.guessed, priv, keys: S.phase === 'gameEnd' ? S.keys : null, total: greenCount(S), nf: foundN(S), log: S.log, win: S.win };
+    },
+    render(v, me, ui) {
+      const E = U.esc, N = p => E(v.names[p] || '?');
+      const s = v.order.indexOf(me), inG = s >= 0;
+      const key = inG ? (v.priv && v.priv[me] ? v.priv[me].key : v.keys && v.keys[s]) : null;
+      const giverP = v.order[v.giver];
+      const guessKeySide = v.phase === 'sudden' && inG ? 1 - s : v.giver;
+      const canGuess = inG && ((v.phase === 'guess' && s !== v.giver) || v.phase === 'sudden');
+      let h = `<div class="codes duo"><div class="cscore"><span>🕰️ <b>${v.tokens}</b> tour${v.tokens > 1 ? 's' : ''}</span><span class="turnlab">${v.phase === 'gameEnd' ? (v.win ? '🏆 Victoire !' : '💀 Défaite') : v.phase === 'sudden' ? '⚡ Mort subite' : `Indice : ${N(giverP)}`}</span><span>🟢 <b>${v.nf}</b>/${v.total}</span></div>`;
+      if (v.clue) h += `<div class="clue">Indice de ${N(giverP)} : <b>${E(v.clue.w)}</b> <span class="cn">${v.clue.n}</span></div>`;
+      h += `<div class="hint">Ta grille secrète : <span class="kg">vert</span> = tes agents à faire deviner, <span class="kx">noir</span> = assassins. Les marques ⚪ sont les passants déjà trouvés.</div>`;
+      h += '<div class="grid25">' + v.words.map((w, i) => {
+        let cls = '';
+        if (v.found[i]) cls = 'rv kg';
+        else if (key) cls = 'kk k' + key[i];
+        if (v.keys && !v.found[i]) cls = 'kk k' + v.keys[0][i] + ' k2' + v.keys[1][i];
+        const nm0 = v.neu[0][i], nm1 = v.neu[1][i];
+        const blocked = v.found[i] || v.neu[guessKeySide][i];
+        if (canGuess && !blocked) cls += ' pick' + (ui.sel === i ? ' sel' : '');
+        const marks = (nm0 ? `<i class="nm${v.order[0] === me ? ' mine' : ''}" title="passant (clé de ${N(v.order[0])})">⚪</i>` : '') + (nm1 ? `<i class="nm${v.order[1] === me ? ' mine' : ''}" title="passant (clé de ${N(v.order[1])})">⚪</i>` : '');
+        return `<div class="cw ${cls}${w.length > 8 ? ' long' : ''}" ${canGuess && !blocked ? U.du({ sel: i }) : ''}><span>${E(w)}</span>${marks}</div>`;
+      }).join('') + '</div>';
+      let bar = '';
+      if (!inG) bar = '<div class="prompt wait">Tu regardes la partie.</div>';
+      else if (v.phase === 'clue') bar = v.giver === s ? `<div class="prompt">Fais deviner tes mots <span class="kg">verts</span> : un mot + un nombre.</div>${clueForm()}` : `<div class="prompt wait"><b>${N(giverP)}</b> prépare un indice…</div>`;
+      else if (v.phase === 'guess') bar = canGuess ? `<div class="prompt">${ui.sel != null ? `Valider <b>${E(v.words[ui.sel])}</b> ?` : 'Touche un mot, puis valide. Tu peux continuer tant que tu tombes juste.'}</div><div class="btns">${ui.sel != null ? `<button class="btn go" ${U.du({ ok: 1 })}>Valider</button>` : ''}<button class="btn ghost" ${U.da({ k: 'stop' })} ${v.guessed ? '' : 'disabled'}>Arrêter</button></div>` : `<div class="prompt wait"><b>${N(v.order[1 - v.giver])}</b> devine…</div>`;
+      else if (v.phase === 'sudden') bar = `<div class="prompt hot">Touche un mot que tu crois vert chez ${N(v.order[1 - s])}. Une erreur = défaite.</div>${ui.sel != null ? `<div class="btns"><button class="btn go" ${U.du({ ok: 1 })}>Valider ${E(v.words[ui.sel])}</button></div>` : ''}`;
+      else bar = `<div class="summary"><h3>${v.win ? '🏆 Mission accomplie !' : '💀 Mission ratée…'}</h3><div class="hint">Les deux grilles sont dévoilées (couleur de fond = ${N(v.order[0])}, bordure = ${N(v.order[1])}).</div></div>`;
+      h += `<div class="actionbar">${bar}</div>`;
+      h += `<div class="log">${v.log.slice().reverse().map(l => `<div>${E(l)}</div>`).join('')}</div></div>`;
+      return h;
+    },
+    onUi(ui, p, v, me, sendG) {
+      if (p.sel !== undefined) { ui.sel = ui.sel === p.sel ? null : p.sel; return; }
+      if (p.ok && ui.sel != null) { sendG({ k: 'guess', i: ui.sel }); ui.sel = null; return; }
+      if (p.clue) sendClue(sendG);
+    },
+    _t: { duoKeys },
+    rules: `
+<p><b>Jeu coopératif à 2.</b> Gagnez ensemble en trouvant les <b>15 agents</b> en <b>9 tours</b>.</p>
+<p>Chacun a sa propre grille secrète : 9 mots <b>verts</b> (ses agents) et 3 <b>assassins</b>. Les deux grilles se recoupent en partie.</p>
+<p>À tour de rôle, un joueur donne un indice (un mot + un nombre) pour faire deviner <b>ses</b> mots verts. L'autre touche des mots : vert = continue (autant que tu veux), <b>passant</b> = fin du tour, <b>assassin = défaite</b>.</p>
+<p>Chaque indice coûte un tour. Si un joueur a trouvé tous ses verts, c'est l'autre qui donne tous les indices.</p>
+<p>Plus de tours ? <b>Mort subite</b> : chacun touche des mots qu'il croit verts chez son partenaire, sans indice. La moindre erreur fait perdre.</p>`,
+  };
+})();
+
+// ===== Bataille navale =====
+(function () {
+  const SZ = 10, FLEET = [5, 4, 3, 3, 2];
+  const SHIPN = { 5: 'Porte-avions', 4: 'Croiseur', 3: 'Sous-marin', 2: 'Torpilleur' };
+  const nm = (S, p) => S.names[p] || '?';
+  const coord = i => 'ABCDEFGHIJ'[i % SZ] + (Math.floor(i / SZ) + 1);
+
+  function randomFleet() {
+    for (let tries = 0; tries < 200; tries++) {
+      const used = new Set(), ships = [];
+      let ok = true;
+      for (const len of FLEET) {
+        let placed = false;
+        for (let k = 0; k < 300 && !placed; k++) {
+          const hz = Math.random() < .5;
+          const x = Math.floor(Math.random() * (hz ? SZ - len + 1 : SZ)), y = Math.floor(Math.random() * (hz ? SZ : SZ - len + 1));
+          const cells = Array.from({ length: len }, (_, j) => hz ? y * SZ + x + j : (y + j) * SZ + x);
+          // pas de bateaux collés (même en diagonale)
+          const touch = cells.some(c => { const cx = c % SZ, cy = Math.floor(c / SZ); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const nx = cx + dx, ny = cy + dy; if (nx >= 0 && ny >= 0 && nx < SZ && ny < SZ && used.has(ny * SZ + nx)) return true; } return false; });
+          if (!touch) { cells.forEach(c => used.add(c)); ships.push({ len, cells }); placed = true; }
+        }
+        if (!placed) { ok = false; break; }
+      }
+      if (ok) return ships;
+    }
+    throw new Error('placement impossible');
+  }
+  const opp = (S, p) => S.order[1 - S.order.indexOf(p)];
+  const sunk = (ship, shots) => ship.cells.every(c => shots[c] === 'h');
+
+  GAMES.navale = {
+    id: 'navale', name: 'Bataille navale', emoji: '🚢', tag: 'Le classique à deux : trouve et coule la flotte adverse.',
+    min: 2, max: 2,
+    opts: [{ k: 'rejoue', label: 'Quand on touche', ch: [['non', 'On alterne'], ['oui', 'On rejoue']], def: 'non' }],
+    init(players, opts) {
+      const S = { order: players.map(p => p.pid), names: {}, ships: {}, ready: {}, shots: {}, turn: Math.floor(Math.random() * 2), phase: 'place', last: null, log: [], win: null, rejoue: (opts && opts.rejoue) === 'oui' };
+      players.forEach(p => { S.names[p.pid] = p.n; S.ships[p.pid] = randomFleet(); S.shots[p.pid] = {}; S.ready[p.pid] = false; });
+      U.log(S, 'Placez vos flottes (mélangez jusqu\'à ce qu\'elle vous plaise), puis « Prêt ».');
+      return S;
+    },
+    act(S, pid, a) {
+      if (!S.order.includes(pid)) return 'Tu ne joues pas';
+      switch (a.k) {
+        case 'reroll': if (S.phase !== 'place' || S.ready[pid]) return 'Trop tard'; S.ships[pid] = randomFleet(); return null;
+        case 'ready':
+          if (S.phase !== 'place') return 'Déjà commencé';
+          S.ready[pid] = true;
+          if (S.order.every(p => S.ready[p])) { S.phase = 'play'; U.log(S, `⚓ Feu ! ${nm(S, S.order[S.turn])} tire en premier.`); }
+          return null;
+        case 'fire': {
+          if (S.phase !== 'play' || S.order[S.turn] !== pid) return "Ce n'est pas ton tour";
+          const i = a.i; if (!Number.isInteger(i) || i < 0 || i >= SZ * SZ || S.shots[pid][i]) return 'Case invalide';
+          const o = opp(S, pid), ship = S.ships[o].find(sh => sh.cells.includes(i));
+          S.shots[pid][i] = ship ? 'h' : 'm';
+          let msg = `${nm(S, pid)} tire en ${coord(i)} : ${ship ? '💥 touché' : '💧 à l\'eau'}`;
+          if (ship && sunk(ship, S.shots[pid])) msg += ` — ${SHIPN[ship.len]} coulé !`;
+          U.log(S, msg); S.last = { pid, i, hit: !!ship };
+          if (S.ships[o].every(sh => sunk(sh, S.shots[pid]))) { S.phase = 'gameEnd'; S.win = [pid]; U.log(S, `🏆 ${nm(S, pid)} a coulé toute la flotte !`); return null; }
+          if (!(ship && S.rejoue)) S.turn = 1 - S.turn;
+          return null;
+        }
+      }
+      return 'Action inconnue';
+    },
+    view(S) {
+      const sunkCells = {};
+      S.order.forEach(p => { const o = opp(S, p); sunkCells[o] = S.ships[o].filter(sh => sunk(sh, S.shots[p])).flatMap(sh => sh.cells); });
+      return { order: S.order, names: S.names, hands: S.phase === 'gameEnd' ? null : S.ships, all: S.phase === 'gameEnd' ? S.ships : null, ready: S.ready, shots: S.shots, turn: S.turn, phase: S.phase, last: S.last, sunkCells, log: S.log, win: S.win };
+    },
+    render(v, me) {
+      const E = U.esc, N = p => E(v.names[p] || '?');
+      const inG = v.order.includes(me);
+      const meP = inG ? me : v.order[0], o = v.order[1 - v.order.indexOf(meP)];
+      const myShips = v.all ? v.all[meP] : (Array.isArray(v.hands[meP]) ? v.hands[meP] : []);
+      const oppShips = v.all ? v.all[o] : [];
+      const shipAt = (ships, i) => ships.some(sh => sh.cells.includes(i));
+      const grid = (title, owner, ships, shotsOnIt, clickable) => {
+        const sk = new Set(v.sunkCells[owner] || []);
+        let g = `<div class="bwrap"><div class="btitle">${title}</div><div class="bgrid">`;
+        g += '<div class="bh"></div>' + 'ABCDEFGHIJ'.split('').map(c => `<div class="bh">${c}</div>`).join('');
+        for (let y = 0; y < SZ; y++) {
+          g += `<div class="bh">${y + 1}</div>`;
+          for (let x = 0; x < SZ; x++) {
+            const i = y * SZ + x, s = shotsOnIt[i];
+            let cls = 'bc';
+            if (shipAt(ships, i)) cls += ' ship';
+            if (s === 'h') cls += sk.has(i) ? ' sunk' : ' hit';
+            if (s === 'm') cls += ' miss';
+            if (v.last && v.last.i === i && v.last.pid !== owner) cls += ' last';
+            const can = clickable && !s;
+            g += `<div class="${cls}${can ? ' pick' : ''}" ${can ? U.da({ k: 'fire', i }) : ''}>${s === 'h' ? '✕' : s === 'm' ? '•' : ''}</div>`;
+          }
+        }
+        return g + '</div></div>';
+      };
+      let h = '<div class="navale">';
+      const myTurn = v.phase === 'play' && v.order[v.turn] === me;
+      let bar = '';
+      if (v.phase === 'place') {
+        bar = !inG ? '<div class="prompt wait">Les amiraux placent leurs flottes…</div>' : v.ready[me] ? `<div class="prompt wait">Prêt ✓ En attente de ${N(o)}…</div>` :
+          `<div class="prompt">Ta flotte : porte-avions (5), croiseur (4), 2 sous-marins (3), torpilleur (2).</div><div class="btns"><button class="btn" ${U.da({ k: 'reroll' })}>🔀 Mélanger</button><button class="btn go" ${U.da({ k: 'ready' })}>Prêt !</button></div>`;
+      } else if (v.phase === 'play') bar = myTurn ? '<div class="prompt hot">🎯 À toi de tirer : touche une case de la grille ennemie.</div>' : `<div class="prompt wait"><b>${N(v.order[v.turn])}</b> vise…</div>`;
+      else bar = `<div class="summary"><h3>🏆 ${v.win.map(N).join(' & ')} gagne !</h3></div>`;
+      h += `<div class="actionbar">${bar}</div>`;
+      h += '<div class="boards">';
+      if (v.phase !== 'place') h += grid(inG ? `Flotte de ${N(o)} (ta cible)` : `Tirs de ${N(meP)}`, o, oppShips, v.shots[meP], myTurn && inG);
+      h += grid(inG ? 'Ta flotte' : `Flotte de ${N(meP)}`, meP, myShips, v.shots[o], false);
+      h += '</div>';
+      h += `<div class="log">${v.log.slice().reverse().map(l => `<div>${E(l)}</div>`).join('')}</div></div>`;
+      return h;
+    },
+    onUi() {},
+    _t: { randomFleet },
+    rules: `
+<p><b>But :</b> couler toute la flotte adverse avant qu'il coule la tienne.</p>
+<p>Chacun a une grille de 10 × 10 avec 5 bateaux : porte-avions (5 cases), croiseur (4), deux sous-marins (3) et un torpilleur (2). Les bateaux ne se touchent pas.</p>
+<p>Placement : mélange ta flotte jusqu'à ce que la disposition te plaise, puis « Prêt ».</p>
+<p>Chacun son tour, tire sur une case de la grille ennemie : 💧 à l'eau, 💥 touché, ou coulé quand toutes les cases du bateau sont touchées.</p>
+<p>Option du salon : rejouer quand on touche, ou alterner à chaque tir.</p>`,
+  };
+})();
+
 // ===== Réseau : salle Claude (artifact) ou PeerJS (fichier/hébergement normal) =====
 var PEER_PREFIX = 'tablee-jeux-';
 
@@ -1532,7 +2163,7 @@ class PeerClient {
 }
 
 // ===== Application =====
-const ORDER = ['flip', 'flipv', 'bulls', 'kittens', 'piment'];
+const ORDER = ['flip', 'flipv', 'bulls', 'kittens', 'piment', 'fish', 'codes', 'duo', 'navale'];
 // pseudo : localStorage (partagé) ; table en cours : sessionStorage (par onglet, survit au rechargement)
 const store = k => k === 'tablee-me' ? localStorage : sessionStorage;
 const sget = k => { try { return JSON.parse(store(k).getItem(k)); } catch (e) { return null; } };
@@ -1659,6 +2290,7 @@ function render() {
   const el = document.getElementById('app');
   const ae = document.activeElement;
   const aeVal = ae && ae.id && ae.tagName === 'INPUT' ? ae.value : null;
+  const drafts = {}; el.querySelectorAll('input[id],select[id]').forEach(n => drafts[n.id] = n.value);
   if (ae && ae.id === 'nm') App.me.n = ae.value;
   if (ae && ae.id === 'code') App.codeDraft = ae.value;
   let h = '';
@@ -1667,6 +2299,7 @@ function render() {
   else if (App.view.phase === 'lobby') h = renderLobby(App.view);
   else h = renderGame(App.view);
   el.innerHTML = h;
+  for (const id in drafts) { const n = document.getElementById(id); if (n && id !== 'nm' && id !== 'code') n.value = drafts[id]; }
   if (ae && ae.id && document.getElementById(ae.id)) { const n = document.getElementById(ae.id); if (aeVal !== null) n.value = aeVal; n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) { } }
   const cd = el.querySelector('.cd');
   if (cd) { App.cdEnd = Date.now() + (+cd.dataset.left); App.cdTotal = +cd.dataset.total; updateCd(); }
@@ -1805,6 +2438,7 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && ev.target.id === 'code') appCmd({ app: 'join' });
   if (ev.key === 'Enter' && ev.target.id === 'nm') appCmd({ app: 'create' });
   if (ev.key === 'Escape') appCmd({ app: 'close' });
+  if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.enter) { ev.preventDefault(); const b = document.getElementById(ev.target.dataset.enter); if (b) b.click(); }
 });
 document.addEventListener('input', ev => {
   if (ev.target.id === 'nm') App.me.n = ev.target.value;
