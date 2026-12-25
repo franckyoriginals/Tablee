@@ -11,8 +11,12 @@ const newCode = () => [...crypto.getRandomValues(new Uint8Array(4))].map(b => LE
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/api/tables') return Response.json(await env.HALL.getByName('hall').list(), { headers: { 'cache-control': 'no-store' } });
     if (url.pathname === '/api/new' && req.method === 'POST') {
-      for (let i = 0; i < 12; i++) { const code = newCode(); if (await env.TABLES.getByName(code).create(code)) return Response.json({ code }); }
+      const b = await req.json().catch(() => ({}));
+      const pin = String((b && b.pin) || ''), n = String((b && b.n) || '').trim().slice(0, 16);
+      if (!/^\d{4}$/.test(pin)) return new Response('PIN invalide', { status: 400 });
+      for (let i = 0; i < 12; i++) { const code = newCode(); if (await env.TABLES.getByName(code).create(code, pin, n)) return Response.json({ code }); }
       return new Response('Réessaie', { status: 503 });
     }
     const m = url.pathname.match(/^\/ws\/([A-Z]{4})$/);
@@ -26,6 +30,19 @@ export default {
   },
 };
 
+// Le hall : la liste des tables ouvertes, affichée à l'accueil (jamais les PIN).
+export class Hall extends DurableObject {
+  async set(code, info) { await this.ctx.storage.put('t:' + code, { ...info, code, t: Date.now() }); }
+  async drop(code) { await this.ctx.storage.delete('t:' + code); }
+  async list() {
+    const out = [], now = Date.now();
+    for (const [k, x] of await this.ctx.storage.list({ prefix: 't:' })) {
+      if (now - x.t > IDLE + 3600e3) await this.ctx.storage.delete(k); else out.push(x);
+    }
+    return out.sort((a, b) => (b.on > 0) - (a.on > 0) || b.t - a.t).slice(0, 60).map(({ t, ...x }) => x);
+  }
+}
+
 // Une table = un objet : il garde la partie, applique les règles et n'envoie à chacun que ce qu'il a le droit de voir.
 export class Table extends DurableObject {
   constructor(ctx, env) {
@@ -34,15 +51,17 @@ export class Table extends DurableObject {
     ctx.blockConcurrencyWhile(async () => { this.H = (await ctx.storage.get('H')) || null; });
   }
 
-  async create(code) {
+  async create(code, pin, n) {
     if (this.H) return false;
-    this.H = { code, phase: 'lobby', gid: 'flip', host: null, players: [], seats: [], S: null, opts: {}, t: Date.now() };
+    this.H = { code, pin, name: n ? 'Table de ' + n : 'Table ' + code, bad: {}, phase: 'lobby', gid: 'flip', host: null, players: [], seats: [], S: null, opts: {}, t: Date.now() };
     await this.save(); return true;
   }
 
-  async fetch() {
+  async fetch(req) {
+    const ip = req.headers.get('CF-Connecting-IP') || '';
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ ip });
     if (!this.H) { server.send(JSON.stringify({ t: 'gone', msg: 'Table introuvable. Vérifie le code.' })); server.close(1000); }
     else if (this.ctx.getWebSockets().length > MAXP * 3) { server.send(JSON.stringify({ t: 'gone', msg: 'La table est pleine.' })); server.close(1000); }
     return new Response(null, { status: 101, webSocket: client });
@@ -68,6 +87,18 @@ export class Table extends DurableObject {
     H.alias = H.alias || {};
     let pid = H.alias[own] || own, n = String(m.n || '').trim().slice(0, 16) || 'Joueur';
     let p = H.players.find(x => x.pid === pid);
+    // appareil inconnu : il faut le PIN (5 erreurs = 10 minutes d'attente)
+    if (!p && H.pin) {
+      const at = ws.deserializeAttachment() || {}, id = at.ip || 'x', now = Date.now();
+      H.bad = Object.fromEntries(Object.entries(H.bad || {}).filter(([, b]) => now - b.t < 600e3));
+      const b = H.bad[id], ask = (msg) => ws.send(JSON.stringify({ t: 'pin', name: H.name, msg }));
+      if (b && b.n >= 5) return ask('Trop d\'essais. Réessaie dans 10 minutes.');
+      if (m.pin !== H.pin) {
+        if (m.pin == null) return ask('');
+        H.bad[id] = { n: (b ? b.n : 0) + 1, t: now }; await this.save();
+        return ask('Mauvais PIN');
+      }
+    }
     // appareil inconnu : on propose de reprendre la place d'un joueur déjà inscrit
     if (!p || (H.phase === 'game' && !H.seats.includes(pid))) {
       const list = H.players.filter(x => x.pid !== own && (H.phase === 'game' ? H.seats.includes(x.pid) : !x.on));
@@ -137,11 +168,20 @@ export class Table extends DurableObject {
     } else if (a.k === 'lobby') { H.phase = 'lobby'; H.S = null; H.seats = []; H.players = H.players.filter(p => p.on); }
   }
 
-  async commit() { this.H.t = Date.now(); await this.save(); this.broadcast(); }
+  async commit() { this.H.t = Date.now(); await this.save(); this.broadcast(); await this.announce(); }
+
+  // met à jour la ligne de cette table dans le hall, seulement si elle a changé
+  async announce() {
+    const H = this.H, on = H.players.filter(p => p.on).length, over = H.S && H.S.phase === 'gameEnd';
+    const info = on || (H.phase === 'game' && !over) ? { name: H.name, gid: H.phase === 'game' ? H.gid : null, on, seats: H.seats.length } : null;
+    const s = JSON.stringify(info); if (s === H.info) return;
+    const hall = this.env.HALL.getByName('hall');
+    try { if (info) await hall.set(H.code, info); else await hall.drop(H.code); H.info = s; await this.save(); } catch (e) { console.error('hall', e); }
+  }
 
   broadcast() {
     const H = this.H;
-    const view = JSON.stringify({ code: H.code, phase: H.phase, gid: H.gid, host: H.host, players: H.players.map(({ pid, n, on }) => ({ pid, n, on })), seats: H.seats, opts: H.opts, g: H.S ? GAMES[H.gid].view(H.S, Date.now()) : null });
+    const view = JSON.stringify({ code: H.code, pin: H.pin, name: H.name, phase: H.phase, gid: H.gid, host: H.host, players: H.players.map(({ pid, n, on }) => ({ pid, n, on })), seats: H.seats, opts: H.opts, g: H.S ? GAMES[H.gid].view(H.S, Date.now()) : null });
     for (const { ws, pid } of this.sockets()) {
       const v = JSON.parse(view); v.g = U.redact(v.g, pid);
       try { ws.send(JSON.stringify({ t: 'st', me: pid, v })); } catch { }
@@ -166,7 +206,7 @@ export class Table extends DurableObject {
     const H = this.H; if (!H) return;
     const now = Date.now();
     if (now >= H.t + IDLE) {
-      if (!this.sockets().length) { this.H = null; await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); return; }
+      if (!this.sockets().length) { await this.env.HALL.getByName('hall').drop(H.code); this.H = null; await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); return; }
       H.t = now;
     }
     let ch = this.passHost(false);

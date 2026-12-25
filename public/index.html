@@ -88,6 +88,13 @@ footer{font-size:13px;text-align:center;font-weight:800}
 .tt{color:var(--coffee);font-size:13px;line-height:1.35;flex:1;font-weight:600}
 .tm{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;align-items:center;font-weight:800}
 
+/* tables ouvertes */
+.halls{display:flex;flex-direction:column;gap:10px;width:100%;max-width:440px}
+.hall{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:var(--paper);border:var(--bw) solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--pop-s);cursor:pointer;color:var(--ink)}
+.hall:hover{background:#fff1c9} .hall:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hall .he{font-size:28px} .hall .hn{flex:1;display:flex;flex-direction:column;gap:2px} .hall b{font-size:17px;font-weight:900;overflow-wrap:anywhere} .hall small{color:var(--mute);font-weight:800;font-size:13px}
+.pinput{letter-spacing:.4em;text-align:center;font-size:30px;font-family:var(--title)}
+
 /* salon */
 .lobby{display:flex;flex-direction:column;gap:16px;align-items:center}
 .lobby .panel{max-width:none}
@@ -332,7 +339,8 @@ const KEY = (() => { let k = sget('tablee-key'); if (!k) { k = [...crypto.getRan
 const App = {
   me: { pid: '', n: (sget('tablee-me') || {}).n || '' },
   screen: 'home', T: null, isHost: false, view: null, ui: {}, uiKey: '',
-  status: '', busy: false, codeDraft: '', cdEnd: 0, cdTotal: 1,
+  status: '', busy: false, cdEnd: 0, cdTotal: 1,
+  halls: null, ask: null, making: false, invite: null,
 };
 
 function toast(msg) {
@@ -343,7 +351,7 @@ function toast(msg) {
 
 // ---------- réseau : tout passe par le serveur ----------
 class Table {
-  constructor(code) { this.code = code; this.tries = 0; this.open(); }
+  constructor(code, pin) { this.code = code; this.pin = pin; this.tries = 0; this.open(); }
   open() {
     if (this.dead) return;
     clearTimeout(this.rt);
@@ -357,10 +365,11 @@ class Table {
       if (e.data === 'pong') return;
       let m; try { m = JSON.parse(e.data); } catch (x) { return; }
       if (m.t === 'gone') { this.stop(); sset('tablee-last', null); goHome(); toast(m.msg); return; }
-      if (m.t === 'who') { App.who = m.players; App.busy = false; App.status = 'ok'; render(); return; }
+      if (m.t === 'pin') { const w = document.getElementById('pin'); if (w) w.value = ''; this.pin = undefined; App.ask = { name: m.name, msg: m.msg }; App.busy = false; App.status = 'ok'; render(); const i = document.getElementById('pin'); if (i) i.focus(); return; }
+      if (m.t === 'who') { App.ask = null; App.who = m.players; App.busy = false; App.status = 'ok'; render(); return; }
       if (m.t === 'err') { toast(m.msg); return; }
       if (m.t === 'st') {
-        this.tries = 0; App.who = null; App.me.pid = m.me; App.view = m.v;
+        this.tries = 0; App.ask = null; App.who = null; App.me.pid = m.me; App.view = m.v;
         const mine = m.v.players.find(p => p.pid === m.me); if (mine && mine.n !== App.me.n) { App.me.n = mine.n; sset('tablee-me', { n: mine.n }); }
         App.isHost = m.v.host === m.me; App.status = 'ok'; App.busy = false;
         sset('tablee-last', { code: this.code, t: Date.now() });
@@ -369,7 +378,7 @@ class Table {
     };
     ws.onclose = ws.onerror = () => { if (cur()) this.lost(); };
   }
-  hi() { this.ws.send(JSON.stringify({ k: 'hi', key: KEY, n: App.me.n, as: this.as })); }
+  hi() { this.ws.send(JSON.stringify({ k: 'hi', key: KEY, n: App.me.n, as: this.as, pin: this.pin })); }
   lost() {
     const ws = this.ws; this.ws = null; clearTimeout(this.to); try { ws && ws.close(); } catch (e) { }
     App.status = 'lost'; render();
@@ -390,26 +399,33 @@ setInterval(() => { if (App.T && !document.hidden) App.T.check(); }, 20000);
 document.addEventListener('visibilitychange', () => { if (App.T && !document.hidden) App.T.check(); });
 window.addEventListener('online', () => { if (App.T) App.T.check(); });
 
-async function createTable() {
+async function loadHalls() {
+  if (App.screen !== 'home' || document.hidden) return;
+  try { const r = await fetch('/api/tables'); if (!r.ok) return; const l = await r.json(); if (JSON.stringify(l) !== JSON.stringify(App.halls)) { App.halls = l; if (App.screen === 'home') render(); } } catch (e) { }
+}
+setInterval(loadHalls, 6000);
+document.addEventListener('visibilitychange', loadHalls);
+
+async function createTable(pin) {
   if (App.busy) return;
   App.busy = true; render();
   try {
-    const r = await fetch('/api/new', { method: 'POST' }); if (!r.ok) throw 0;
-    joinTable((await r.json()).code);
+    const r = await fetch('/api/new', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin, n: App.me.n }) }); if (!r.ok) throw 0;
+    joinTable((await r.json()).code, pin);
   } catch (e) { App.busy = false; render(); toast('Serveur injoignable, réessaie'); }
 }
-function joinTable(code) {
+function joinTable(code, pin) {
   if (App.T) App.T.stop();
-  Object.assign(App, { isHost: false, busy: true, status: 'connecting', screen: 'table', view: null, who: null });
+  Object.assign(App, { isHost: false, busy: true, status: 'connecting', screen: 'table', view: null, who: null, ask: null, making: false, invite: null });
   history.replaceState(null, '', '#' + code);
-  render(); App.T = new Table(code);
+  render(); App.T = new Table(code, pin);
 }
 function send(a) { if (App.T) App.T.send(a); }
 function goHome() {
   if (App.T) App.T.stop();
   history.replaceState(null, '', location.pathname);
-  Object.assign(App, { T: null, isHost: false, view: null, screen: 'home', status: '', busy: false, codeDraft: '', who: null });
-  render();
+  Object.assign(App, { T: null, isHost: false, view: null, screen: 'home', status: '', busy: false, who: null, ask: null, making: false, invite: null });
+  render(); loadHalls();
 }
 function leave() { if (App.T && App.status === 'ok') App.T.send({ k: 'bye' }); goHome(); }
 
@@ -421,15 +437,15 @@ function render() {
   const aeVal = ae && ae.id && ae.tagName === 'INPUT' ? ae.value : null;
   const drafts = {}; el.querySelectorAll('input[id],select[id]').forEach(n => drafts[n.id] = n.value);
   if (ae && ae.id === 'nm') App.me.n = ae.value;
-  if (ae && ae.id === 'code') App.codeDraft = ae.value;
   let h = '';
-  if (App.screen === 'home') h = renderHome();
+  if (App.screen === 'home') h = App.making ? renderMake() : renderHome();
+  else if (App.ask) h = renderPin();
   else if (App.who) h = renderWho();
   else if (!App.view) h = renderWaiting();
   else if (App.view.phase === 'lobby') h = renderLobby(App.view);
   else h = renderGame(App.view);
   el.innerHTML = h;
-  for (const id in drafts) { const n = document.getElementById(id); if (n && id !== 'nm' && id !== 'code') n.value = drafts[id]; }
+  for (const id in drafts) { const n = document.getElementById(id); if (n && id !== 'nm') n.value = drafts[id]; }
   if (ae && ae.id && document.getElementById(ae.id)) { const n = document.getElementById(ae.id); if (aeVal !== null) n.value = aeVal; n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) { } }
   const cd = el.querySelector('.cd');
   if (cd) { App.cdEnd = Date.now() + (+cd.dataset.left); App.cdTotal = +cd.dataset.total; updateCd(); }
@@ -458,17 +474,31 @@ function renderHome() {
     <div class="panel">
       <label for="nm">Ton pseudo</label>
       <input id="nm" maxlength="16" autocomplete="off" placeholder="Francky" value="${E(App.me.n)}">
-      <button class="btn go big" ${U.du({ app: 'create' })} ${off ? 'disabled' : ''}>Créer une table</button>
-      <div class="or"><span>ou rejoindre avec un code</span></div>
-      <div class="joinrow"><input id="code" maxlength="4" autocomplete="off" placeholder="ABCD" value="${E(App.codeDraft)}"><button class="btn" ${U.du({ app: 'join' })} ${off ? 'disabled' : ''}>Rejoindre</button></div>
+      ${App.invite ? `<button class="btn go big" ${U.du({ app: 'invite' })} ${off ? 'disabled' : ''}>Rejoindre la table</button>` : ''}
+      <button class="btn ${App.invite ? '' : 'go '}big" ${U.du({ app: 'create' })} ${off ? 'disabled' : ''}>Créer une table</button>
       ${resume}
     </div>
+    <h2>Tables ouvertes</h2>
+    <div class="halls">${App.halls === null ? '<p class="hint" style="text-align:center">Chargement…</p>' : !App.halls.length ? '<p class="hint" style="text-align:center">Aucune table pour l\'instant. Crée la première !</p>' : App.halls.map(t => {
+      const g = GAMES[t.gid];
+      return `<button class="hall" ${U.du({ app: 'enter', code: t.code })}><span class="he">${g ? g.emoji : '🪑'}</span><span class="hn"><b>${E(t.name)}</b><small>${g ? g.name : 'Au salon'} · ${t.on ? t.on + ' en ligne' : 'en pause'}</small></span><span aria-hidden="true">🔒</span></button>`;
+    }).join('')}</div>
+    <h2>Les jeux</h2>
     ${gameTiles(null, false)}
   </div>`;
 }
+function pinPanel(title, hint, btn, cmd, val) {
+  return `<div class="home"><div class="panel"><h2>${title}</h2><p class="hint">${hint}</p>
+    <label for="pin">PIN à 4 chiffres</label>
+    <input id="pin" class="pinput" inputmode="numeric" autocomplete="off" maxlength="4" value="${val}">
+    <button class="btn go big" id="pinok" ${U.du({ app: cmd })} ${App.busy ? 'disabled' : ''}>${btn}</button>
+    <button class="btn ghost" ${U.du({ app: 'home' })}>Retour</button></div></div>`;
+}
+function renderMake() { return pinPanel('Nouvelle table', 'Tes potes verront la table dans la liste, mais il faudra ce PIN pour entrer. Garde celui-ci ou choisis le tien.', 'Créer la table', 'make', App.pinDraft); }
+function renderPin() { return pinPanel(E(App.ask.name), App.ask.msg ? `<b style="color:var(--red)">${E(App.ask.msg)}</b>` : 'Demande le PIN à quelqu\'un de la table.', 'Entrer', 'pin', ''); }
 function renderWho() {
   return `<div class="home"><div class="panel"><h2>Qui es-tu ?</h2>
-    <p class="hint">Reprends ta place à la table ${E(App.T.code)}, avec tes cartes et ton score.</p>
+    <p class="hint">Reprends ta place, avec tes cartes et ton score.</p>
     ${App.who.map(p => `<button class="btn big" ${U.du({ app: 'iam', as: p.pid })}>${E(p.n)}${p.on ? ' <span class="chip on">connecté</span>' : ''}</button>`).join('')}
     <div class="or"><span>ou</span></div>
     <button class="btn go" ${U.du({ app: 'iam', as: 'new' })}>Je suis nouveau</button>
@@ -483,11 +513,12 @@ function renderLobby(v) {
   const on = v.players.filter(p => p.on);
   const g = GAMES[v.gid];
   return `<div class="lobby">
-    <div class="topbar"><button class="btn ghost sm" ${U.du({ app: 'leave' })}>← Quitter</button><div class="codebox">Code de la table <b>${E(v.code)}</b><button class="btn sm" ${U.du({ app: 'copy' })}>Inviter</button></div></div>
+    <div class="topbar"><button class="btn ghost sm" ${U.du({ app: 'leave' })}>← Quitter</button><div class="codebox">PIN <b>${E(v.pin || v.code)}</b><button class="btn sm" ${U.du({ app: 'copy' })}>Inviter</button></div></div>
     <div class="panel">
-      <h2>Joueurs (${on.length})</h2>
+      <h2>${E(v.name || 'Table ' + v.code)}</h2>
+      <label>Joueurs (${on.length})</label>
       <div class="plist">${on.map(p => `<span class="pl${p.pid === v.host ? ' host' : ''}${p.pid === App.me.pid ? ' me' : ''}">${p.pid === v.host ? '👑 ' : ''}${E(p.n)}</span>`).join('')}</div>
-      <p class="hint">Touche « Inviter » pour envoyer le lien, ou donne le code <b>${E(v.code)}</b>. La table reste ouverte même si tu fermes l'appli.</p>
+      <p class="hint">Touche « Inviter » pour envoyer un lien direct. Sinon, tes potes trouvent la table à l'accueil et entrent le PIN <b>${E(v.pin || '')}</b>. La table reste ouverte même si tu fermes l'appli.</p>
     </div>
     <h2 class="sect">${host ? 'Choisis le jeu' : 'Jeu choisi par l\'hôte'}</h2>
     ${gameTiles(v.gid, host)}
@@ -505,7 +536,7 @@ function renderGame(v) {
   catch (e) { console.error(e); body = '<p>Erreur d\'affichage.</p>'; }
   const off = v.players.filter(p => !p.on && v.seats.includes(p.pid));
   return `<div class="game g-${v.gid}">
-    <div class="topbar"><button class="btn ghost sm" ${U.du({ app: 'leave' })}>←</button><div class="gt">${g.emoji} ${g.name}</div><span class="code">${E(v.code)}</span>
+    <div class="topbar"><button class="btn ghost sm" ${U.du({ app: 'leave' })}>←</button><div class="gt">${g.emoji} ${g.name}</div><span class="code" title="PIN de la table">${E(v.pin || v.code)}</span>
       <button class="btn ghost sm" title="Règles" ${U.du({ app: 'rules', gid: v.gid })}>📖</button>${App.isHost ? `<button class="btn ghost sm" title="Retour au salon" ${U.da({ k: 'lobby' })}>🏠</button>` : ''}</div>
     ${App.status === 'lost' ? '<div class="banner">Connexion perdue, reconnexion…</div>' : ''}
     ${off.length ? `<div class="banner">Déconnecté : ${off.map(p => E(p.n)).join(', ')}${App.isHost ? ' — attends son retour ou repasse par le salon 🏠.' : ''}</div>` : ''}
@@ -529,22 +560,26 @@ function readName() {
 }
 function appCmd(p) {
   switch (p.app) {
-    case 'create': if (readName()) createTable(); break;
-    case 'join': {
-      if (!readName()) return;
-      const c = String((document.getElementById('code') || {}).value || '').trim().toUpperCase();
-      if (!/^[A-Z]{4}$/.test(c)) { toast('Le code fait 4 lettres'); return; }
-      joinTable(c); break;
+    case 'create': if (readName()) { App.making = true; App.pinDraft = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, '0'); render(); } break;
+    case 'make': case 'pin': {
+      const pin = String((document.getElementById('pin') || {}).value || '').trim();
+      if (!/^\d{4}$/.test(pin)) { toast('Le PIN fait 4 chiffres'); return; }
+      if (p.app === 'make') { App.pinDraft = pin; createTable(pin); }
+      else if (App.T && App.T.ws && App.T.ws.readyState === 1) { App.T.pin = pin; App.T.hi(); } else toast('Reconnexion en cours…');
+      break;
     }
+    case 'enter': if (readName()) joinTable(p.code); else { const i = document.getElementById('nm'); i.scrollIntoView({ block: 'center' }); i.focus(); } break;
+    case 'invite': if (App.invite && readName()) joinTable(App.invite.code, App.invite.pin); break;
+    case 'home': goHome(); break;
     case 'rejoin': { const l = sget('tablee-last'); if (l && readName()) joinTable(l.code); break; }
     case 'iam': if (App.T && App.T.ws && App.T.ws.readyState === 1) { App.T.as = p.as; App.T.hi(); } else toast('Reconnexion en cours…'); break;
     case 'leave': leave(); break;
     case 'rules': showRules(p.gid); break;
     case 'close': document.getElementById('modal').classList.remove('show'); break;
     case 'copy': {
-      const code = App.view && App.view.code, url = location.origin + '/#' + code;
-      if (navigator.share) { navigator.share({ title: 'Tablée', text: 'Rejoins ma table (code ' + code + ')', url }).catch(() => { }); break; }
-      try { navigator.clipboard.writeText(url).then(() => toast('Lien copié'), () => toast('Code : ' + code)); } catch (e) { toast('Code : ' + code); }
+      const code = App.view && App.view.code, pin = (App.view && App.view.pin) || '', url = location.origin + '/#' + code + pin;
+      if (navigator.share) { navigator.share({ title: 'Tablée', text: 'Rejoins ma table (PIN ' + pin + ')', url }).catch(() => { }); break; }
+      try { navigator.clipboard.writeText(url).then(() => toast('Lien copié'), () => toast('PIN : ' + pin)); } catch (e) { toast('PIN : ' + pin); }
       break;
     }
   }
@@ -566,22 +601,21 @@ document.addEventListener('click', ev => {
   else send({ k: 'g', g: p });
 }, true);
 document.addEventListener('keydown', ev => {
-  if (ev.key === 'Enter' && ev.target.id === 'code') appCmd({ app: 'join' });
-  if (ev.key === 'Enter' && ev.target.id === 'nm') appCmd({ app: 'create' });
+  if (ev.key === 'Enter' && ev.target.id === 'pin') { ev.preventDefault(); document.getElementById('pinok').click(); }
+  if (ev.key === 'Enter' && ev.target.id === 'nm') appCmd({ app: App.invite ? 'invite' : 'create' });
   if (ev.key === 'Escape') appCmd({ app: 'close' });
   if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.enter) { ev.preventDefault(); const b = document.getElementById(ev.target.dataset.enter); if (b) b.click(); }
 });
 document.addEventListener('input', ev => {
   if (ev.target.id === 'nm') App.me.n = ev.target.value;
-  if (ev.target.id === 'code') { ev.target.value = ev.target.value.toUpperCase(); App.codeDraft = ev.target.value; }
+  if (ev.target.id === 'pin') ev.target.value = ev.target.value.replace(/\D/g, '');
 });
 document.getElementById('modal').addEventListener('click', ev => { if (ev.target.id === 'modal') appCmd({ app: 'close' }); });
 
 function readHash() {
-  const c = location.hash.slice(1).toUpperCase(); if (!/^[A-Z]{4}$/.test(c) || App.screen !== 'home') return;
-  App.codeDraft = c; const l = sget('tablee-last');
-  if (l && l.code === c && App.me.n) joinTable(c); else render();
+  const m = location.hash.slice(1).toUpperCase().match(/^([A-Z]{4})(\d{4})?$/); if (!m || App.screen !== 'home') return;
+  if (App.me.n) joinTable(m[1], m[2]); else { App.invite = { code: m[1], pin: m[2] }; render(); }
 }
 window.addEventListener('hashchange', readHash);
-render(); readHash();
+render(); readHash(); loadHalls();
 </script></body></html>
