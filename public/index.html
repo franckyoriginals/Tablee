@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tablée</title>
+<meta name="theme-color" content="#f3e6cf">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>/*
+VOICE  : soirée jeux de société, chaleureuse et un peu espiègle.
+IDEA   : une table de café couverte de cartes imprimées façon pop art.
+PICTURE: cartes crème à gros contours café, ombres décalées, trame de points.
+COLOUR : crème + café dominants, touches vives Flip 7 (rouge, jaune, turquoise, bleu, rose).
+TYPE   : Luckiest Guy pour les titres (BD), Nunito pour le reste.
+*/
+:root{
+  color-scheme:light;
+  --bg:#f3e6cf; --bg2:#ecdcbf; --panel:#fffaf0; --paper:#fffaf0; --line:#3b2618; --ink:#2b1a10; --mute:#86684f;
+  --cream:#fffaf0; --cream2:#e9d8b9; --dark:#2b1a10; --coffee:#6b4426; --latte:#d9b98f;
+  --red:#ef3b2c; --yellow:#ffc53d; --teal:#13a89e; --blue:#2f6fdb; --pink:#ff6fa8; --orange:#ff8a1f; --purple:#8a4fd8;
+  --go:#13a89e; --go2:#0b7c74; --stop:#ef3b2c; --stop2:#b3241a; --sun:#ffc53d; --sky:#2f6fdb; --plum:#8a4fd8;
+  --r:16px; --bw:2.5px;
+  --pop:4px 4px 0 var(--line); --pop-s:3px 3px 0 var(--line); --pop-l:6px 6px 0 var(--line);
+  --title:"Luckiest Guy","Bowlby One","Arial Black",Impact,sans-serif;
+  font-family:"Nunito",ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
+body{
+  background:
+    radial-gradient(circle at 1px 1px,#d8bf98 1.3px,transparent 1.6px) 0 0/16px 16px,
+    radial-gradient(900px 500px at 90% -10%,#ffd9a855,transparent 60%),
+    radial-gradient(700px 500px at -10% 110%,#ffb3c955,transparent 60%),
+    var(--bg);
+  background-attachment:fixed;-webkit-tap-highlight-color:transparent;font-size:16px}
+#app{max-width:1100px;margin:0 auto;padding:14px 14px 40px}
+h1,h2,h3{margin:0;font-family:var(--title);font-weight:400;letter-spacing:.01em;line-height:1.05}
+h2{font-size:22px} h3{font-size:22px}
+button{font:inherit}
+.btn{border:var(--bw) solid var(--line);border-radius:12px;padding:10px 16px;font-weight:900;font-size:15px;color:var(--ink);background:var(--paper);
+  box-shadow:var(--pop-s);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--line)}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:var(--pop-s)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px;box-shadow:2px 2px 0 var(--line)}
+.btn.go{background:var(--teal);color:#fff}
+.btn.stop{background:var(--red);color:#fff}
+.btn.nope{background:var(--pink);color:#fff;animation:pulse .6s infinite alternate}
+.btn.ghost{background:transparent;box-shadow:none;border-style:dashed}
+.btn.ghost:hover{background:#fff6;transform:none;box-shadow:none}
+.lnk{background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;padding:0;font-size:12px;font-weight:800}
+@keyframes pulse{to{transform:scale(1.05)}}
+input,select{font:inherit;font-size:17px;font-weight:800;padding:11px 14px;border-radius:12px;border:var(--bw) solid var(--line);background:#fff;color:var(--ink);width:100%;outline:none;box-shadow:inset 2px 2px 0 #0000000f}
+input:focus,select:focus{box-shadow:0 0 0 3px var(--yellow)}
+input::placeholder{color:#b49b80}
+label{font-size:13px;color:var(--mute);font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+
+/* accueil */
+.home{display:flex;flex-direction:column;gap:22px;align-items:center;padding-top:16px}
+.brand{text-align:center}
+.brand h1{font-size:clamp(56px,12vw,96px);color:var(--red);text-shadow:4px 4px 0 var(--line);-webkit-text-stroke:2px var(--line);transform:rotate(-2deg)}
+.brand p{color:var(--coffee);margin:12px 0 0;font-weight:800}
+.logo{display:flex;justify-content:center;gap:8px;margin-bottom:16px}
+.logo span{width:50px;height:70px;border-radius:10px;background:var(--paper);border:var(--bw) solid var(--line);color:var(--ink);display:grid;place-items:center;font-size:28px;font-family:var(--title);box-shadow:var(--pop)}
+.logo span:nth-child(1){transform:rotate(-12deg) translateY(6px);background:var(--yellow);color:var(--red)}
+.logo span:nth-child(2){background:var(--teal)}
+.logo span:nth-child(3){transform:rotate(12deg) translateY(6px);background:var(--pink)}
+.panel{background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px;width:100%;max-width:440px;box-shadow:var(--pop-l)}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;font-weight:800}
+.or:before,.or:after{content:"";flex:1;height:0;border-top:2px dashed var(--latte)}
+.joinrow{display:flex;gap:8px}
+.joinrow .btn{flex:none}
+.joinrow input{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-size:22px;font-family:var(--title)}
+footer{font-size:13px;text-align:center;font-weight:800}
+.mode.ok{color:var(--go2)} .mode.bad{color:var(--red)} .mode.wait{color:var(--mute)}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;width:100%}
+.tile{background:var(--paper);border:var(--bw) solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;box-shadow:var(--pop)}
+.tile:after{content:"";position:absolute;right:-26px;top:-26px;width:92px;height:92px;border-radius:50%;border:var(--bw) solid var(--line);
+  background-image:radial-gradient(circle,#0003 1.4px,transparent 1.7px);background-size:8px 8px}
+.t-flip:after{background-color:var(--yellow)} .t-flipv:after{background-color:var(--red)} .t-bulls:after{background-color:var(--blue)} .t-kittens:after{background-color:var(--purple)}
+.t-piment:after{background-color:var(--orange)} .t-fish:after{background-color:var(--teal)} .t-codes:after{background-color:var(--pink)} .t-duo:after{background-color:#5bc85b} .t-navale:after{background-color:#3aa7d8}
+.tile.pick{cursor:pointer;transition:transform .1s}
+.tile.pick:hover{transform:translate(-2px,-2px);box-shadow:var(--pop-l)}
+.tile.sel{background:#fff1c9;box-shadow:var(--pop-l),0 0 0 4px var(--yellow)}
+.te{font-size:30px;position:relative;z-index:1} .tn{font-family:var(--title);font-size:21px;line-height:1.05;position:relative;z-index:1}
+.tt{color:var(--coffee);font-size:13px;line-height:1.35;flex:1;font-weight:600}
+.tm{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;align-items:center;font-weight:800}
+
+/* salon */
+.lobby{display:flex;flex-direction:column;gap:16px;align-items:center}
+.lobby .panel{max-width:none}
+.sect{align-self:flex-start}
+.topbar{display:flex;align-items:center;gap:10px;width:100%;flex-wrap:wrap}
+.codebox{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--coffee);font-weight:800}
+.codebox b{font-family:var(--title);font-weight:400;font-size:32px;letter-spacing:.15em;color:var(--red);text-shadow:2px 2px 0 var(--line)}
+.plist{display:flex;flex-wrap:wrap;gap:8px}
+.pl{background:#fff;border:var(--bw) solid var(--line);padding:6px 12px;border-radius:99px;font-weight:900;box-shadow:2px 2px 0 var(--line)}
+.pl.me{background:var(--yellow)}
+.hint{color:var(--mute);font-size:13px;margin:0;font-weight:600}
+.optrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;align-self:flex-start;font-weight:900}
+.optrow span{color:var(--coffee);margin-right:4px}
+.waiting{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:120px;text-align:center;color:var(--coffee);font-weight:800}
+.spin{width:46px;height:46px;border-radius:50%;border:5px solid var(--latte);border-top-color:var(--red);animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* jeu : commun */
+.game{display:flex;flex-direction:column;gap:12px}
+.game .topbar{flex-wrap:nowrap}
+.gt{font-family:var(--title);font-size:22px;margin-right:auto;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code{font-family:var(--title);color:var(--red);letter-spacing:.12em;font-size:18px;text-shadow:1px 1px 0 var(--line)}
+.banner{background:#ffe1d6;border:var(--bw) solid var(--line);color:var(--ink);padding:8px 12px;border-radius:12px;font-size:14px;font-weight:800;box-shadow:var(--pop-s)}
+.infobar{display:flex;gap:14px;flex-wrap:wrap;color:var(--coffee);font-size:13px;font-weight:800}
+.infobar b{color:var(--ink)}
+.actionbar{position:sticky;bottom:10px;z-index:5;background:var(--paper);border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center;box-shadow:var(--pop-l);width:100%}
+.actionbar:empty{display:none}
+.prompt{font-weight:900;font-size:16px;text-align:center;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.prompt.wait{color:var(--mute);font-weight:800}
+.prompt.hot{color:var(--red)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.log{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:3px;padding:0 4px;font-weight:600}
+.log div:first-child{color:var(--ink);font-weight:900}
+.summary{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.summary h3{font-size:26px;color:var(--red);text-shadow:2px 2px 0 var(--line);text-align:center}
+.summary table{border-collapse:collapse;min-width:260px;background:#fff;border:var(--bw) solid var(--line);border-radius:10px;overflow:hidden}
+.summary td,.summary th{padding:6px 12px;text-align:left;border-bottom:1.5px solid var(--cream2)}
+.summary th{color:var(--coffee);font-size:12px;text-transform:uppercase;background:var(--cream2)}
+.summary tr.win td{background:var(--yellow);font-weight:900}
+.empty,.mute{color:var(--mute);font-weight:700}
+.chip{font-size:11px;font-weight:900;padding:3px 8px;border-radius:99px;background:#fff;border:2px solid var(--line);text-transform:uppercase;letter-spacing:.04em}
+.chip.on{background:#c9f2e9} .chip.st{background:#d6e4ff} .chip.bust{color:#fff;background:var(--red)} .chip.sc{background:#ffd6e7} .chip.f7c{background:var(--yellow)}
+.players{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{background:#fff;border:var(--bw) solid var(--line);border-radius:99px;padding:5px 12px;display:flex;gap:8px;align-items:center;font-weight:900;font-size:14px;box-shadow:2px 2px 0 var(--line)}
+.pchip.me .nm{color:var(--teal)}
+.pchip.ok{background:#d6e4ff}
+.pchip.turn{background:var(--yellow);transform:rotate(-1.5deg)}
+.pchip.dead{opacity:.45;text-decoration:line-through}
+.pchip .plus{color:var(--red)} .pchip .dot{color:var(--mute)}
+
+/* cartes */
+.card{width:52px;height:74px;border-radius:9px;background:var(--paper);color:var(--ink);border:var(--bw) solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:var(--pop-s);flex:none;position:relative;user-select:none}
+.card b{font-family:var(--title);font-weight:400;font-size:28px;line-height:1}
+.card i{font-style:normal;font-size:8px;font-weight:900;text-transform:uppercase;letter-spacing:.02em;text-align:center;line-height:1.1;margin-top:3px;padding:0 2px}
+.card.mini{width:34px;height:48px;border-radius:7px;border-width:2px;box-shadow:2px 2px 0 var(--line)}
+.card.mini b{font-size:18px} .card.mini i{font-size:6px} .card.mini span{font-size:16px}
+.card.pick{cursor:pointer;transition:transform .1s}
+.card.pick:hover{transform:translate(-2px,-4px) rotate(-2deg)}
+.card.sel{outline:3px solid var(--yellow);outline-offset:1px;transform:translateY(-8px) rotate(-2deg)}
+.card.dim{opacity:.35}
+
+/* Tire 7 */
+.f7,.bulls,.kit,.pim,.fishg,.codes,.navale{display:flex;flex-direction:column;gap:12px}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.seat{background:var(--paper);border:var(--bw) solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--pop)}
+.seat.cur{background:#fff3c4;box-shadow:var(--pop),0 0 0 4px var(--yellow)}
+.seat.bust{background:#f1e4d0}
+.seat.bust .line .card{filter:grayscale(.85);opacity:.7}
+.seat.me .nm{color:var(--teal)}
+.seat-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:900}
+.seat-h em{font-style:normal;color:var(--mute);font-weight:800;font-size:12px}
+.tot{font-family:var(--title);font-size:26px;color:var(--red);text-shadow:1.5px 1.5px 0 var(--line)}
+.seat-s{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rs{margin-left:auto;font-weight:900;color:var(--go2)}
+.line{display:flex;flex-wrap:wrap;gap:7px;min-height:76px;align-items:center}
+.lastdraw{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:900;color:var(--coffee)}
+.f7n.v0 b{color:#8a7f99} .f7n.v1 b{color:#8b5e3c} .f7n.v2 b{color:#d6a400} .f7n.v3 b{color:#e0384b} .f7n.v4 b{color:#2e9e57}
+.f7n.v5 b{color:#2a7fd6} .f7n.v6 b{color:#9b4fd1} .f7n.v7 b{color:#ff6a00} .f7n.v8 b{color:#13a89e} .f7n.v9 b{color:#d43c9b}
+.f7n.v10 b{color:#6b7a16} .f7n.v11 b{color:#384ec9} .f7n.v12 b{color:#9a3b2e} .f7n.v13 b{color:#0f7c4a}
+.f7n b{-webkit-text-stroke:1px var(--line);text-shadow:1.5px 1.5px 0 var(--line)}
+.f7n.sp{background:var(--line);color:var(--yellow)}
+.f7n.sp b{color:var(--yellow)!important}
+.f7m{background:#fff0a8} .f7m b{font-size:19px;color:var(--coffee);-webkit-text-stroke:0;text-shadow:none}
+.f7m.neg{background:#ffcfc4} .f7m.neg b{color:var(--red)}
+.f7a{background:#e9dcff} .f7a span{font-size:24px} .f7a i{color:#4a2c8f}
+.a-FRZ{background:#d4ecff} .a-SC{background:#ffd6e7}
+
+/* Six Bœufs */
+.rows{display:flex;flex-direction:column;gap:9px}
+.row{display:flex;align-items:center;gap:10px;background:var(--paper);border:var(--bw) solid var(--line);border-radius:var(--r);padding:8px;box-shadow:var(--pop-s)}
+.row.pickrow{cursor:pointer;background:#fff3c4;animation:pulse .7s infinite alternate}
+.rowcards{display:flex;gap:6px;flex:1;overflow-x:auto;padding:2px 4px 4px 2px}
+.slot{width:52px;height:74px;border-radius:9px;border:2px dashed var(--latte);flex:none}
+.slot.danger{border-color:var(--red);background:repeating-linear-gradient(45deg,#ef3b2c18,#ef3b2c18 5px,transparent 5px,transparent 10px)}
+.rowsum{font-weight:900;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.take{background:var(--yellow);border:2px solid var(--line);padding:3px 8px;border-radius:8px;font-size:12px}
+.bc i{font-size:7px;letter-spacing:-1px}
+.card.bc.h2{background:#d6e7ff} .card.bc.h3{background:#fff0a8} .card.bc.h5{background:#ffcfc4} .card.bc.h7{background:#e3cfff}
+.card.bc.h5 b,.card.bc.h7 b{color:var(--red)}
+.card.flash{animation:flash 1s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 6px var(--yellow)}100%{box-shadow:var(--pop-s)}}
+.reveal{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:6px}
+.rv{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:900;color:var(--mute);transition:opacity .3s}
+.rv.done{opacity:.3} .rv.now{color:var(--red);transform:scale(1.15)}
+.hand{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;padding:8px 0}
+.hand.small .card{width:46px;height:66px}
+
+/* Boum Minou */
+.center{display:flex;gap:28px;justify-content:center;align-items:center;padding:6px}
+.pile{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:900;color:var(--coffee)}
+.back{width:66px;height:92px;border-radius:10px;border:var(--bw) solid var(--line);display:grid;place-items:center;font-size:30px;box-shadow:var(--pop);
+  background:radial-gradient(circle,#fff6 2px,transparent 2.4px) 0 0/10px 10px,var(--purple)}
+.kc{width:62px;height:86px}
+.kc span{font-size:28px} .kc i{font-size:8px}
+.k-BOOM{background:var(--line);color:var(--yellow)} .k-DEF{background:#c9f2e0} .k-ATK{background:#ffcfc4} .k-SKIP{background:#d6e7ff} .k-FAV{background:#ffe8a8}
+.k-SHUF{background:#e3dcff} .k-SEE{background:#f3d6ff} .k-NOPE{background:#ffc2d6}
+.pend{background:#fff3c4;border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;font-weight:800;box-shadow:var(--pop)}
+.pend.noped{background:#ffd6e2}
+.cdwrap{width:100%;height:12px;background:#fff;border:2px solid var(--line);border-radius:99px;overflow:hidden}
+.cd{height:100%;background:repeating-linear-gradient(45deg,var(--red),var(--red) 6px,var(--orange) 6px,var(--orange) 12px);width:100%}
+.see{background:#f3e6ff;border:var(--bw) solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;box-shadow:var(--pop-s)}
+.seecards{display:flex;gap:10px}
+.seei{display:flex;flex-direction:column;align-items:center;gap:2px} .seei em{font-style:normal;font-weight:900;color:var(--purple)}
+.info{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:800;color:var(--coffee)}
+
+/* Piment */
+.mission{background:var(--yellow);border:var(--bw) solid var(--line);border-radius:var(--r);padding:10px 14px;font-size:14px;line-height:1.4;font-weight:700;box-shadow:var(--pop);
+  background-image:radial-gradient(circle,#0000001a 1.3px,transparent 1.6px);background-size:9px 9px}
+.mission.ex{background-color:#ff9a6b}
+.mission .mt{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--coffee);margin-bottom:2px;font-weight:900}
+.mission .mt b{color:var(--ink);font-family:var(--title);font-weight:400;font-size:18px;text-transform:none;letter-spacing:.01em}
+.ptable{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.pseat{background:var(--paper);border:var(--bw) solid var(--line);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;box-shadow:var(--pop-s)}
+.pseat.me .nm{color:var(--teal)}
+.pseat.turn{background:#fff3c4;box-shadow:var(--pop-s),0 0 0 4px var(--yellow)}
+.pseat.won{background:#c9f2e9}
+.ps-h{display:flex;justify-content:space-between;font-weight:900;gap:6px}
+.pil{font-size:12px;letter-spacing:-2px} .pil em{font-style:normal;color:var(--mute);letter-spacing:0}
+.ps-s{font-size:13px;color:var(--mute);display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-weight:700} .ps-s b{color:var(--ink)}
+.shown{display:flex;flex-wrap:wrap;gap:3px}
+.trick{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;min-height:100px;align-items:center;background:#fff8;border:var(--bw) dashed var(--line);border-radius:var(--r);padding:10px}
+.tc{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:900;color:var(--mute)}
+.tc.win .card{background:var(--yellow);transform:translateY(-4px) rotate(-3deg)}
+.tc.win span{color:var(--red)}
+.pc b{color:var(--orange)} .pc.warm{background:#ffe3c4} .pc.warm b{color:var(--red)} .pc.hot{background:#ffcfc4} .pc.hot b{color:#a3001b}
+.pc b{-webkit-text-stroke:1px var(--line)}
+.pc.cursed{outline:3px dashed var(--purple);outline-offset:1px}
+.pj{background:var(--yellow)} .pj span{font-size:24px} .pj i{color:var(--coffee)}
+.pback{background:radial-gradient(circle,#fff5 2px,transparent 2.4px) 0 0/9px 9px,var(--red);font-size:22px;color:#fff}
+.bidb{min-width:48px}
+.jvin{width:90px;padding:8px 10px;font-size:16px}
+
+/* Poisson Menteur */
+.qcard{background:var(--paper);border:var(--bw) solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--pop-l);transform:rotate(-.6deg)}
+.qlab{font-size:12px;font-weight:900;text-transform:uppercase;color:var(--teal);letter-spacing:.05em}
+.qtxt{font-family:var(--title);font-size:24px;line-height:1.15;margin-top:4px}
+.qans{margin-top:10px;padding-top:10px;border-top:2px dashed var(--latte);font-size:15px;font-weight:700}
+.myfish{border:var(--bw) solid var(--line);border-radius:14px;padding:10px 14px;font-weight:800;font-size:15px;box-shadow:var(--pop-s)}
+.myfish.blue{background:#cfe3ff} .myfish.red{background:#ffd3cc}
+.ansrow{display:flex;gap:8px;width:100%;max-width:520px}
+.ansrow input{flex:1}
+.answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.ans{background:var(--paper);border:var(--bw) solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--pop-s)}
+.ans.pick{cursor:pointer;transition:transform .1s} .ans.pick:hover{transform:translate(-2px,-2px) rotate(-.5deg);box-shadow:var(--pop)}
+.ans .aw{font-weight:900;font-size:13px;color:var(--mute)} .ans .at{font-size:17px;font-weight:800}
+.ans .fl{align-self:flex-start;background:var(--yellow);border:2px solid var(--line);font-size:12px;font-weight:900;padding:2px 8px;border-radius:8px}
+.ans.red{background:#ffd3cc} .ans.blue{background:#cfe3ff}
+.ans .plus{color:var(--go2)}
+
+/* Mots Secrets */
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.teamcol{border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--pop)}
+.teamcol.tr{background:#ffd3cc} .teamcol.tb{background:#cfe3ff}
+.tmb{font-size:14px;font-weight:700} .tmb em{color:var(--mute)}
+.cscore{display:flex;justify-content:space-between;align-items:center;font-weight:900;gap:8px;flex-wrap:wrap}
+.turnlab{padding:5px 14px;border-radius:99px;background:#fff;border:var(--bw) solid var(--line);box-shadow:2px 2px 0 var(--line);font-family:var(--title);font-size:17px;font-weight:400}
+.turnlab.tr{background:var(--red);color:#fff} .turnlab.tb{background:var(--blue);color:#fff}
+.cteams{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--coffee);font-weight:800;flex-wrap:wrap}
+.clue{align-self:center;background:#fff;border:var(--bw) solid var(--line);padding:7px 16px;border-radius:12px;font-size:18px;box-shadow:var(--pop);font-weight:700}
+.clue b{font-family:var(--title);font-weight:400;font-size:22px}
+.clue.tr{background:#ffd3cc} .clue.tb{background:#cfe3ff}
+.clue .cn{background:var(--line);color:var(--yellow);border-radius:8px;padding:0 8px;margin-left:4px;font-family:var(--title)}
+.grid25{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.cw{background:var(--paper);color:var(--ink);border:var(--bw) solid var(--line);border-radius:10px;min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-weight:900;font-size:clamp(9px,2.6vw,15px);box-shadow:var(--pop-s);position:relative;word-break:break-word;line-height:1.1}
+.cw.long{font-size:clamp(8px,2.1vw,13px);word-break:normal;overflow-wrap:anywhere}
+.cw.pick{cursor:pointer} .cw.sel{background:var(--yellow);transform:translate(-2px,-3px);box-shadow:var(--pop)}
+.cw.kk.kr{box-shadow:inset 0 -9px 0 var(--red),var(--pop-s)} .cw.kk.kb{box-shadow:inset 0 -9px 0 var(--blue),var(--pop-s)}
+.cw.kk.kx{box-shadow:inset 0 -9px 0 var(--line),var(--pop-s)} .cw.kk.kg{box-shadow:inset 0 -9px 0 #2bb35a,var(--pop-s)}
+.cw.kk.k2g{outline:3px solid #2bb35a} .cw.kk.k2x{outline:3px solid var(--line)}
+.cw.rv{color:#fff;box-shadow:none;transform:rotate(-1deg)} .cw.rv.kr{background:var(--red)} .cw.rv.kb{background:var(--blue)} .cw.rv.kn{background:var(--latte);color:var(--ink)} .cw.rv.kx{background:var(--line);color:var(--yellow)} .cw.rv.kg{background:#2bb35a}
+.cw .nm{position:absolute;top:2px;font-style:normal;font-size:10px;opacity:.7} .cw .nm:first-of-type{left:3px} .cw .nm+.nm{right:3px;left:auto}
+.cnum{width:auto;font-size:16px;padding:8px}
+.kg{color:#2bb35a;font-weight:900} .kx{background:var(--line);color:#fff;padding:0 4px;border-radius:4px}
+
+/* Bataille navale */
+.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.bwrap{display:flex;flex-direction:column;gap:6px;background:var(--paper);border:var(--bw) solid var(--line);border-radius:var(--r);padding:10px;box-shadow:var(--pop)}
+.btitle{font-family:var(--title);font-size:18px}
+.bgrid{display:grid;grid-template-columns:20px repeat(10,minmax(0,1fr));gap:2px;max-width:440px;width:100%}
+.bh{font-size:10px;color:var(--coffee);font-weight:900;display:grid;place-items:center}
+.bc{aspect-ratio:1;background:#bfe3f2;border:1.5px solid #7fb9d4;border-radius:3px;display:grid;place-items:center;font-weight:900;font-size:13px;color:var(--ink)}
+.bc.ship{background:#9a8a78;border-color:var(--line)}
+.bc.miss{color:#2f6fdb} .bc.hit{background:var(--orange);border-color:var(--line)} .bc.sunk{background:var(--red);border-color:var(--line);color:#fff}
+.bc.pick{cursor:pointer} .bc.pick:hover{background:var(--yellow)}
+.bc.last{outline:3px solid var(--line)}
+
+/* toast + modale */
+#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-140px);opacity:0;visibility:hidden;background:var(--yellow);color:var(--ink);border:var(--bw) solid var(--line);padding:10px 16px;border-radius:12px;font-weight:900;z-index:50;transition:transform .25s;box-shadow:var(--pop);max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+#modal{position:fixed;inset:0;background:#2b1a1088;display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+#modal.show{display:flex}
+.mbox{background:var(--paper);border:var(--bw) solid var(--line);border-radius:20px;padding:20px;max-width:560px;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:var(--pop-l)}
+.mbox h2{font-size:28px;color:var(--red);text-shadow:2px 2px 0 var(--line)}
+.rules{line-height:1.55;font-size:15px} .rules p{margin:0 0 10px}
+
+@media (max-width:560px){
+  #app{padding:10px 8px 30px}
+  .seats{grid-template-columns:1fr}
+  .card{width:45px;height:65px} .card b{font-size:23px}
+  .slot{width:45px;height:65px}
+  .kc{width:55px;height:77px}
+  .codebox b{font-size:24px}
+  .gt{font-size:19px}
+  .seat{padding:8px;gap:6px}
+  .line{min-height:66px}
+  .teams{grid-template-columns:1fr}
+  .cw{min-height:50px;border-width:2px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><div id="app"></div><div id="toast"></div><div id="modal"></div>
+<script src="/games.js"></script>
+<script>
+// ===== Application =====
+const ORDER = ['flip', 'flipv', 'bulls', 'kittens', 'piment', 'fish', 'codes', 'duo', 'navale'];
+const sget = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const sset = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+// clé secrète de l'appareil : c'est elle qui permet de reprendre sa place (jamais montrée aux autres)
+const KEY = (() => { let k = sget('tablee-key'); if (!k) { k = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); sset('tablee-key', k); } return k; })();
+
+const App = {
+  me: { pid: '', n: (sget('tablee-me') || {}).n || '' },
+  screen: 'home', T: null, isHost: false, view: null, ui: {}, uiKey: '',
+  status: '', busy: false, codeDraft: '', cdEnd: 0, cdTotal: 1,
+};
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ---------- réseau : tout passe par le serveur ----------
+class Table {
+  constructor(code) { this.code = code; this.tries = 0; this.open(); }
+  open() {
+    if (this.dead) return;
+    clearTimeout(this.rt);
+    const ws = this.ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/ws/' + this.code);
+    const cur = () => this.ws === ws && !this.dead;
+    this.to = setTimeout(() => { if (cur() && ws.readyState !== 1) this.lost(); }, 8000);
+    ws.onopen = () => { if (cur()) ws.send(JSON.stringify({ k: 'hi', key: KEY, n: App.me.n })); };
+    ws.onmessage = e => {
+      if (!cur()) return;
+      this.seen = Date.now();
+      if (e.data === 'pong') return;
+      let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.t === 'gone') { this.stop(); sset('tablee-last', null); goHome(); toast(m.msg); return; }
+      if (m.t === 'err') { toast(m.msg); return; }
+      if (m.t === 'st') {
+        this.tries = 0; App.me.pid = m.me; App.view = m.v; App.isHost = m.v.host === m.me; App.status = 'ok'; App.busy = false;
+        sset('tablee-last', { code: this.code, t: Date.now() });
+        render();
+      }
+    };
+    ws.onclose = ws.onerror = () => { if (cur()) this.lost(); };
+  }
+  lost() {
+    const ws = this.ws; this.ws = null; clearTimeout(this.to); try { ws && ws.close(); } catch (e) { }
+    App.status = 'lost'; render();
+    this.rt = setTimeout(() => this.open(), Math.min(5000, 300 * 2 ** this.tries++));
+  }
+  // au réveil du téléphone ou après un silence : on vérifie que la ligne est vivante
+  check() {
+    if (this.dead) return;
+    if (!this.ws) { this.tries = 0; this.open(); return; }
+    if (this.ws.readyState !== 1) return;
+    const t = Date.now(); this.ws.send('ping');
+    setTimeout(() => { if (!this.dead && this.ws && (this.seen || 0) < t) this.lost(); }, 4000);
+  }
+  send(m) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(m)); else toast('Reconnexion en cours…'); }
+  stop() { this.dead = true; clearTimeout(this.rt); clearTimeout(this.to); try { this.ws && this.ws.close(); } catch (e) { } }
+}
+setInterval(() => { if (App.T && !document.hidden) App.T.check(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (App.T && !document.hidden) App.T.check(); });
+window.addEventListener('online', () => { if (App.T) App.T.check(); });
+
+async function createTable() {
+  if (App.busy) return;
+  App.busy = true; render();
+  try {
+    const r = await fetch('/api/new', { method: 'POST' }); if (!r.ok) throw 0;
+    joinTable((await r.json()).code);
+  } catch (e) { App.busy = false; render(); toast('Serveur injoignable, réessaie'); }
+}
+function joinTable(code) {
+  if (App.T) App.T.stop();
+  Object.assign(App, { isHost: false, busy: true, status: 'connecting', screen: 'table', view: null });
+  history.replaceState(null, '', '#' + code);
+  render(); App.T = new Table(code);
+}
+function send(a) { if (App.T) App.T.send(a); }
+function goHome() {
+  if (App.T) App.T.stop();
+  history.replaceState(null, '', location.pathname);
+  Object.assign(App, { T: null, isHost: false, view: null, screen: 'home', status: '', busy: false, codeDraft: '' });
+  render();
+}
+function leave() { if (App.T && App.status === 'ok') App.T.send({ k: 'bye' }); goHome(); }
+
+// ---------- rendu ----------
+const E = U.esc;
+function render() {
+  const el = document.getElementById('app');
+  const ae = document.activeElement;
+  const aeVal = ae && ae.id && ae.tagName === 'INPUT' ? ae.value : null;
+  const drafts = {}; el.querySelectorAll('input[id],select[id]').forEach(n => drafts[n.id] = n.value);
+  if (ae && ae.id === 'nm') App.me.n = ae.value;
+  if (ae && ae.id === 'code') App.codeDraft = ae.value;
+  let h = '';
+  if (App.screen === 'home') h = renderHome();
+  else if (!App.view) h = renderWaiting();
+  else if (App.view.phase === 'lobby') h = renderLobby(App.view);
+  else h = renderGame(App.view);
+  el.innerHTML = h;
+  for (const id in drafts) { const n = document.getElementById(id); if (n && id !== 'nm' && id !== 'code') n.value = drafts[id]; }
+  if (ae && ae.id && document.getElementById(ae.id)) { const n = document.getElementById(ae.id); if (aeVal !== null) n.value = aeVal; n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) { } }
+  const cd = el.querySelector('.cd');
+  if (cd) { App.cdEnd = Date.now() + (+cd.dataset.left); App.cdTotal = +cd.dataset.total; updateCd(); }
+}
+function updateCd() {
+  const cd = document.querySelector('.cd'); if (!cd) return;
+  const left = Math.max(0, App.cdEnd - Date.now());
+  cd.style.width = (100 * left / App.cdTotal) + '%';
+}
+setInterval(updateCd, 100);
+
+function gameTiles(sel, clickable) {
+  return '<div class="tiles">' + ORDER.map(id => {
+    const g = GAMES[id];
+    return `<div class="tile t-${id}${sel === id ? ' sel' : ''}${clickable ? ' pick' : ''}" ${clickable ? U.da({ k: 'pick', gid: id }) : ''}>
+      <div class="te">${g.emoji}</div><div class="tn">${g.name}</div><div class="tt">${g.tag}</div>
+      <div class="tm">${g.min}–${g.max} joueurs <button class="lnk" ${U.du({ app: 'rules', gid: id })}>Règles</button></div></div>`;
+  }).join('') + '</div>';
+}
+function renderHome() {
+  const last = sget('tablee-last');
+  const resume = last && Date.now() - last.t < 20 * 3600e3 ? `<button class="btn ghost" ${U.du({ app: 'rejoin' })}>↺ Revenir à la table ${E(last.code)}</button>` : '';
+  const off = App.busy;
+  return `<div class="home">
+    <header class="brand"><div class="logo"><span>7</span><span>🐮</span><span>💣</span></div><h1>Tablée</h1><p>Soirée jeux de cartes, chacun sur son téléphone.</p></header>
+    <div class="panel">
+      <label for="nm">Ton pseudo</label>
+      <input id="nm" maxlength="16" autocomplete="off" placeholder="Francky" value="${E(App.me.n)}">
+      <button class="btn go big" ${U.du({ app: 'create' })} ${off ? 'disabled' : ''}>Créer une table</button>
+      <div class="or"><span>ou rejoindre avec un code</span></div>
+      <div class="joinrow"><input id="code" maxlength="4" autocomplete="off" placeholder="ABCD" value="${E(App.codeDraft)}"><button class="btn" ${U.du({ app: 'join' })} ${off ? 'disabled' : ''}>Rejoindre</button></div>
+      ${resume}
+    </div>
+    ${gameTiles(null, false)}
+  </div>`;
+}
+function renderWaiting() {
+  const msg = { connecting: 'Connexion à la table…', lost: 'Connexion perdue, on se reconnecte…' }[App.status] || 'Connexion…';
+  return `<div class="waiting"><div class="spin"></div><p>${msg}</p><button class="btn ghost" ${U.du({ app: 'leave' })}>Retour</button></div>`;
+}
+function renderLobby(v) {
+  const host = App.isHost;
+  const on = v.players.filter(p => p.on);
+  const g = GAMES[v.gid];
+  return `<div class="lobby">
+    <div class="topbar"><button class="btn ghost sm" ${U.du({ app: 'leave' })}>← Quitter</button><div class="codebox">Code de la table <b>${E(v.code)}</b><button class="btn sm" ${U.du({ app: 'copy' })}>Inviter</button></div></div>
+    <div class="panel">
+      <h2>Joueurs (${on.length})</h2>
+      <div class="plist">${on.map(p => `<span class="pl${p.pid === v.host ? ' host' : ''}${p.pid === App.me.pid ? ' me' : ''}">${p.pid === v.host ? '👑 ' : ''}${E(p.n)}</span>`).join('')}</div>
+      <p class="hint">Touche « Inviter » pour envoyer le lien, ou donne le code <b>${E(v.code)}</b>. La table reste ouverte même si tu fermes l'appli.</p>
+    </div>
+    <h2 class="sect">${host ? 'Choisis le jeu' : 'Jeu choisi par l\'hôte'}</h2>
+    ${gameTiles(v.gid, host)}
+    ${(g.opts || []).map(o => { const cur = ((v.opts || {})[v.gid] || {})[o.k] || o.def; return `<div class="optrow"><span>${E(o.label)}</span>${o.ch.map(c => `<button class="btn sm${cur === c[0] ? ' go' : ' ghost'}" ${host ? U.da({ k: 'opt', key: o.k, val: c[0] }) : 'disabled'}>${E(c[1])}</button>`).join('')}</div>`; }).join('')}
+    <div class="actionbar">${host ? `<button class="btn go big" ${U.da({ k: 'start' })} ${on.length < g.min ? 'disabled' : ''}>Lancer ${E(g.name)} (${Math.min(on.length, g.max)} joueurs)</button>${on.length < g.min ? `<div class="hint">Il faut au moins ${g.min} joueurs.</div>` : ''}${on.length > g.max ? `<div class="hint">Max ${g.max} : les ${on.length - g.max} derniers arrivés regarderont.</div>` : ''}` : '<div class="prompt wait">En attente que l\'hôte lance la partie…</div>'}</div>
+  </div>`;
+}
+function renderGame(v) {
+  const g = GAMES[v.gid];
+  const key = v.gid + '|' + v.seats.join(',');
+  if (key !== App.uiKey) { App.uiKey = key; App.ui = {}; }
+  const over = v.g && v.g.phase === 'gameEnd';
+  let body = '';
+  try { body = g.render(U.redact(v.g, App.me.pid), App.me.pid, App.ui); }
+  catch (e) { console.error(e); body = '<p>Erreur d\'affichage.</p>'; }
+  const off = v.players.filter(p => !p.on && v.seats.includes(p.pid));
+  return `<div class="game g-${v.gid}">
+    <div class="topbar"><button class="btn ghost sm" ${U.du({ app: 'leave' })}>←</button><div class="gt">${g.emoji} ${g.name}</div><span class="code">${E(v.code)}</span>
+      <button class="btn ghost sm" title="Règles" ${U.du({ app: 'rules', gid: v.gid })}>📖</button>${App.isHost ? `<button class="btn ghost sm" title="Retour au salon" ${U.da({ k: 'lobby' })}>🏠</button>` : ''}</div>
+    ${App.status === 'lost' ? '<div class="banner">Connexion perdue, reconnexion…</div>' : ''}
+    ${off.length ? `<div class="banner">Déconnecté : ${off.map(p => E(p.n)).join(', ')}${App.isHost ? ' — attends son retour ou repasse par le salon 🏠.' : ''}</div>` : ''}
+    ${body}
+    ${over && App.isHost ? `<div class="actionbar"><div class="btns"><button class="btn go big" ${U.da({ k: 'again' })}>Rejouer</button><button class="btn big" ${U.da({ k: 'lobby' })}>Changer de jeu</button></div></div>` : ''}
+  </div>`;
+}
+function showRules(gid) {
+  const g = GAMES[gid];
+  const m = document.getElementById('modal');
+  m.innerHTML = `<div class="mbox"><h2>${g.emoji} ${g.name}</h2><div class="rules">${g.rules}</div><button class="btn go" ${U.du({ app: 'close' })}>Compris</button></div>`;
+  m.classList.add('show');
+}
+
+// ---------- événements ----------
+function readName() {
+  const n = (document.getElementById('nm') || {}).value;
+  const name = String(n || App.me.n || '').trim().slice(0, 16);
+  if (!name) { toast('Choisis un pseudo d\'abord'); return null; }
+  App.me.n = name; sset('tablee-me', App.me); return name;
+}
+function appCmd(p) {
+  switch (p.app) {
+    case 'create': if (readName()) createTable(); break;
+    case 'join': {
+      if (!readName()) return;
+      const c = String((document.getElementById('code') || {}).value || '').trim().toUpperCase();
+      if (!/^[A-Z]{4}$/.test(c)) { toast('Le code fait 4 lettres'); return; }
+      joinTable(c); break;
+    }
+    case 'rejoin': { const l = sget('tablee-last'); if (l && readName()) joinTable(l.code); break; }
+    case 'leave': leave(); break;
+    case 'rules': showRules(p.gid); break;
+    case 'close': document.getElementById('modal').classList.remove('show'); break;
+    case 'copy': {
+      const code = App.view && App.view.code, url = location.origin + '/#' + code;
+      if (navigator.share) { navigator.share({ title: 'Tablée', text: 'Rejoins ma table (code ' + code + ')', url }).catch(() => { }); break; }
+      try { navigator.clipboard.writeText(url).then(() => toast('Lien copié'), () => toast('Code : ' + code)); } catch (e) { toast('Code : ' + code); }
+      break;
+    }
+  }
+}
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-a],[data-u]');
+  if (!el || el.disabled) return;
+  if (ev.target.closest('.lnk') && el !== ev.target.closest('.lnk')) return;
+  ev.stopPropagation();
+  let p;
+  try { p = JSON.parse(el.getAttribute(el.hasAttribute('data-u') ? 'data-u' : 'data-a')); } catch (e) { return; }
+  if (el.hasAttribute('data-u')) {
+    if (p.app) { appCmd(p); return; }
+    const v = App.view; if (!v || !v.g) return;
+    GAMES[v.gid].onUi(App.ui, p, U.redact(v.g, App.me.pid), App.me.pid, g => send({ k: 'g', g }));
+    render(); return;
+  }
+  if (['pick', 'start', 'again', 'lobby', 'opt'].includes(p.k)) send(p);
+  else send({ k: 'g', g: p });
+}, true);
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' && ev.target.id === 'code') appCmd({ app: 'join' });
+  if (ev.key === 'Enter' && ev.target.id === 'nm') appCmd({ app: 'create' });
+  if (ev.key === 'Escape') appCmd({ app: 'close' });
+  if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.enter) { ev.preventDefault(); const b = document.getElementById(ev.target.dataset.enter); if (b) b.click(); }
+});
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'nm') App.me.n = ev.target.value;
+  if (ev.target.id === 'code') { ev.target.value = ev.target.value.toUpperCase(); App.codeDraft = ev.target.value; }
+});
+document.getElementById('modal').addEventListener('click', ev => { if (ev.target.id === 'modal') appCmd({ app: 'close' }); });
+
+function readHash() {
+  const c = location.hash.slice(1).toUpperCase(); if (!/^[A-Z]{4}$/.test(c) || App.screen !== 'home') return;
+  App.codeDraft = c; const l = sget('tablee-last');
+  if (l && l.code === c && App.me.n) joinTable(c); else render();
+}
+window.addEventListener('hashchange', readHash);
+render(); readHash();
+</script></body></html>

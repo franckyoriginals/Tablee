@@ -1,0 +1,164 @@
+import { DurableObject } from 'cloudflare:workers';
+import { GAMES, U } from '../public/games.js';
+
+const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const AWAY = 25e3;          // hôte absent plus longtemps : un autre joueur prend la main
+const IDLE = 24 * 3600e3;   // table inactive : effacée
+const MAXP = 24;
+
+const newCode = () => [...crypto.getRandomValues(new Uint8Array(4))].map(b => LETTERS[b % 24]).join('');
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (url.pathname === '/api/new' && req.method === 'POST') {
+      for (let i = 0; i < 12; i++) { const code = newCode(); if (await env.TABLES.getByName(code).create(code)) return Response.json({ code }); }
+      return new Response('Réessaie', { status: 503 });
+    }
+    const m = url.pathname.match(/^\/ws\/([A-Z]{4})$/);
+    if (m) {
+      if (req.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket attendu', { status: 426 });
+      const o = req.headers.get('Origin');
+      if (o && new URL(o).host !== url.host) return new Response('Interdit', { status: 403 });
+      return env.TABLES.getByName(m[1]).fetch(req);
+    }
+    return env.ASSETS.fetch(req);
+  },
+};
+
+// Une table = un objet : il garde la partie, applique les règles et n'envoie à chacun que ce qu'il a le droit de voir.
+export class Table extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+    ctx.blockConcurrencyWhile(async () => { this.H = (await ctx.storage.get('H')) || null; });
+  }
+
+  async create(code) {
+    if (this.H) return false;
+    this.H = { code, phase: 'lobby', gid: 'flip', host: null, players: [], seats: [], S: null, opts: {}, t: Date.now() };
+    await this.save(); return true;
+  }
+
+  async fetch() {
+    const [client, server] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server);
+    if (!this.H) { server.send(JSON.stringify({ t: 'gone', msg: 'Table introuvable. Vérifie le code.' })); server.close(1000); }
+    else if (this.ctx.getWebSockets().length > MAXP * 3) { server.send(JSON.stringify({ t: 'gone', msg: 'La table est pleine.' })); server.close(1000); }
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async webSocketMessage(ws, raw) {
+    const H = this.H; if (!H || typeof raw !== 'string' || raw.length > 4000) return;
+    let m; try { m = JSON.parse(raw); } catch { return; }
+    if (!m || typeof m !== 'object') return;
+    if (m.k === 'hi') return this.hello(ws, m);
+    const { pid } = ws.deserializeAttachment() || {}; if (!pid) return;
+    if (m.k === 'bye') { ws.serializeAttachment(null); ws.close(1000); return this.left(pid, true); }
+    const err = this.act(pid, m);
+    if (err) { ws.send(JSON.stringify({ t: 'err', msg: String(err) })); return; }
+    await this.commit();
+  }
+
+  async hello(ws, m) {
+    const H = this.H;
+    if (typeof m.key !== 'string' || !/^[0-9a-f]{32}$/.test(m.key)) return;
+    const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(H.code + m.key)));
+    const pid = 'p' + [...d.slice(0, 6)].map(b => b.toString(16).padStart(2, '0')).join('');
+    const n = String(m.n || '').trim().slice(0, 16) || 'Joueur';
+    let p = H.players.find(x => x.pid === pid);
+    if (!p) {
+      if (H.players.length >= MAXP) H.players = H.players.filter(x => x.on || H.seats.includes(x.pid));
+      if (H.players.length >= MAXP) { ws.send(JSON.stringify({ t: 'gone', msg: 'La table est pleine.' })); ws.close(1000); return; }
+      p = { pid }; H.players.push(p);
+    }
+    Object.assign(p, { n, on: true, off: 0 });
+    if (H.S && H.S.names && H.S.names[pid]) H.S.names[pid] = n;
+    ws.serializeAttachment({ pid });
+    if (!H.host) H.host = pid;
+    await this.commit();
+  }
+
+  webSocketClose(ws) { return this.dropped(ws); }
+  webSocketError(ws) { return this.dropped(ws); }
+  dropped(ws) { const { pid } = ws.deserializeAttachment() || {}; if (pid) { ws.serializeAttachment(null); return this.left(pid, false); } }
+
+  async left(pid, bye) {
+    const H = this.H; if (!H) return;
+    if (this.sockets().some(s => s.pid === pid)) return; // encore là dans un autre onglet
+    const p = H.players.find(x => x.pid === pid); if (!p) return;
+    p.on = false; p.off = Date.now();
+    if (bye) this.passHost(true);
+    await this.commit();
+  }
+
+  sockets() { return this.ctx.getWebSockets().filter(w => w.readyState === 1).map(ws => ({ ws, pid: (ws.deserializeAttachment() || {}).pid })).filter(s => s.pid); }
+
+  passHost(now) {
+    const H = this.H, h = H.players.find(p => p.pid === H.host);
+    if (h && h.on) return false;
+    if (h && !now && Date.now() - h.off < AWAY) return false;
+    const next = H.players.find(p => p.on && H.seats.includes(p.pid)) || H.players.find(p => p.on);
+    if (!next) return false;
+    H.host = next.pid; return true;
+  }
+
+  act(pid, a) {
+    const H = this.H, now = Date.now();
+    if (a.k === 'g') {
+      if (H.phase !== 'game' || !H.seats.includes(pid) || !a.g || typeof a.g !== 'object') return 'Tu regardes cette partie';
+      const before = JSON.stringify(H.S);
+      try { return GAMES[H.gid].act(H.S, pid, a.g, now); } catch (e) { console.error(H.gid, e); H.S = JSON.parse(before); return 'Action impossible'; }
+    }
+    if (pid !== H.host) return "Réservé à l'hôte 👑";
+    if (a.k === 'pick') { if (H.phase === 'lobby' && Object.hasOwn(GAMES, a.gid)) H.gid = a.gid; }
+    else if (a.k === 'opt') {
+      const d = (GAMES[H.gid].opts || []).find(o => o.k === a.key);
+      if (d && d.ch.some(c => c[0] === a.val)) H.opts[H.gid] = { ...H.opts[H.gid], [d.k]: a.val };
+    } else if (a.k === 'start' || a.k === 'again') {
+      const g = GAMES[H.gid], ps = H.players.filter(p => p.on).slice(0, g.max);
+      if (ps.length < g.min) return `${g.name} : il faut au moins ${g.min} joueurs`;
+      const o = {}; for (const d of g.opts || []) o[d.k] = (H.opts[H.gid] || {})[d.k] || d.def;
+      H.S = g.init(ps.map(p => ({ pid: p.pid, n: p.n })), o, now);
+      H.seats = ps.map(p => p.pid); H.phase = 'game';
+    } else if (a.k === 'lobby') { H.phase = 'lobby'; H.S = null; H.seats = []; H.players = H.players.filter(p => p.on); }
+  }
+
+  async commit() { this.H.t = Date.now(); await this.save(); this.broadcast(); }
+
+  broadcast() {
+    const H = this.H;
+    const view = JSON.stringify({ code: H.code, phase: H.phase, gid: H.gid, host: H.host, players: H.players.map(({ pid, n, on }) => ({ pid, n, on })), seats: H.seats, opts: H.opts, g: H.S ? GAMES[H.gid].view(H.S, Date.now()) : null });
+    for (const { ws, pid } of this.sockets()) {
+      const v = JSON.parse(view); v.g = U.redact(v.g, pid);
+      try { ws.send(JSON.stringify({ t: 'st', me: pid, v })); } catch { }
+    }
+  }
+
+  // prochaine échéance : animation du jeu, relève de l'hôte, ou ménage
+  due() {
+    const H = this.H, S = H.S, c = [H.t + IDLE];
+    if (H.phase === 'game' && S && GAMES[H.gid].tick) {
+      if (S.phase === 'place' || S.phase === 'trickEnd') c.push(S.nextAt);
+      if (S.phase === 'pending') c.push(S.pend.until);
+      if (S.flashUntil && !S.flashDone) c.push(S.flashUntil);
+    }
+    const h = H.players.find(p => p.pid === H.host);
+    if (h && !h.on && H.players.some(p => p.on)) c.push(h.off + AWAY);
+    return Math.min(...c);
+  }
+  async save() { this.ctx.storage.put('H', this.H); await this.ctx.storage.setAlarm(Math.max(Date.now() + 20, this.due())); }
+
+  async alarm() {
+    const H = this.H; if (!H) return;
+    const now = Date.now();
+    if (now >= H.t + IDLE) {
+      if (!this.sockets().length) { this.H = null; await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); return; }
+      H.t = now;
+    }
+    let ch = this.passHost(false);
+    const g = GAMES[H.gid];
+    if (H.phase === 'game' && H.S && g.tick) { try { ch = g.tick(H.S, now) || ch; } catch (e) { console.error(H.gid, e); } }
+    if (ch) await this.commit(); else await this.save();
+  }
+}
