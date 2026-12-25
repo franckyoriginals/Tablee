@@ -415,16 +415,19 @@ const Notif = {
   ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
   ok: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
   on() { return this.ok() && Notification.permission === 'granted' && sget('tablee-notif') === 1; },
-  async init() {
+  // première visite : l'installation peut prendre quelques secondes, on l'attend (et on réessaie si elle a échoué)
+  init() { return this.p = this.p || this.setup().finally(() => { if (!this.reg || !this.key) this.p = null; }); },
+  async setup() {
     if (!('serviceWorker' in navigator)) return;
     try {
-      navigator.serviceWorker.addEventListener('message', e => { const c = e.data && e.data.code; if (c && /^[A-Z]{4}$/.test(c) && !(App.T && App.T.code === c)) joinTable(c); });
-      this.reg = await navigator.serviceWorker.register('/sw.js');
-      this.key = (await (await fetch('/api/push-key')).json()).key;
+      if (!this.lis) navigator.serviceWorker.addEventListener('message', this.lis = e => { const c = e.data && e.data.code; if (c && /^[A-Z]{4}$/.test(c) && !(App.T && App.T.code === c)) joinTable(c); });
+      const [reg, k] = await Promise.all([navigator.serviceWorker.register('/sw.js'), fetch('/api/push-key').then(r => r.json())]);
+      this.reg = reg; this.key = k.key;
       if (App.T && App.T.in) this.sync();
     } catch (e) { console.warn('notif', e); }
   },
   async sub() {
+    await this.init(); if (!this.reg || !this.key) await this.init();
     const reg = this.reg && await navigator.serviceWorker.ready; if (!reg || !this.key) throw new Error('pas prêt');
     const raw = Uint8Array.from(atob(this.key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
     let s = await reg.pushManager.getSubscription();
