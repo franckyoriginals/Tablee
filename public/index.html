@@ -93,6 +93,7 @@ footer{font-size:13px;text-align:center;font-weight:800}
 .hall{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:var(--paper);border:var(--bw) solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--pop-s);cursor:pointer;color:var(--ink)}
 .hall:hover{background:#fff1c9} .hall:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hall .he{font-size:28px} .hall .hn{flex:1;display:flex;flex-direction:column;gap:2px} .hall b{font-size:17px;font-weight:900;overflow-wrap:anywhere} .hall small{color:var(--mute);font-weight:800;font-size:13px}
+.tname{display:flex;gap:10px;align-items:center} .tname span{font-family:var(--title);font-size:22px;color:var(--red)} .tname input{flex:1} .tname .btn{flex:none;padding:9px 12px}
 .pinput{letter-spacing:.4em;text-align:center;font-size:30px;font-family:var(--title)}
 
 /* salon */
@@ -372,7 +373,7 @@ class Table {
         this.tries = 0; App.ask = null; App.who = null; App.me.pid = m.me; App.view = m.v;
         const mine = m.v.players.find(p => p.pid === m.me); if (mine && mine.n !== App.me.n) { App.me.n = mine.n; sset('tablee-me', { n: mine.n }); }
         App.isHost = m.v.host === m.me; App.status = 'ok'; App.busy = false;
-        sset('tablee-last', { code: this.code, t: Date.now() });
+        sset('tablee-last', { code: this.code, name: m.v.name, t: Date.now() });
         render();
       }
     };
@@ -406,11 +407,11 @@ async function loadHalls() {
 setInterval(loadHalls, 6000);
 document.addEventListener('visibilitychange', loadHalls);
 
-async function createTable(pin) {
+async function createTable(pin, name) {
   if (App.busy) return;
   App.busy = true; render();
   try {
-    const r = await fetch('/api/new', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin, n: App.me.n }) }); if (!r.ok) throw 0;
+    const r = await fetch('/api/new', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin, n: App.me.n, name }) }); if (!r.ok) throw 0;
     joinTable((await r.json()).code, pin);
   } catch (e) { App.busy = false; render(); toast('Serveur injoignable, réessaie'); }
 }
@@ -467,7 +468,7 @@ function gameTiles(sel, clickable) {
 }
 function renderHome() {
   const last = sget('tablee-last');
-  const resume = last && Date.now() - last.t < 20 * 3600e3 ? `<button class="btn ghost" ${U.du({ app: 'rejoin' })}>↺ Revenir à la table ${E(last.code)}</button>` : '';
+  const resume = last && Date.now() - last.t < 20 * 3600e3 ? `<button class="btn ghost" ${U.du({ app: 'rejoin' })}>↺ ${E(last.name ? 'Revenir : ' + last.name : 'Revenir à ma table')}</button>` : '';
   const off = App.busy;
   return `<div class="home">
     <header class="brand"><div class="logo"><span>7</span><span>🐮</span><span>💣</span></div><h1>Tablée</h1><p>Soirée jeux de cartes, chacun sur son téléphone.</p></header>
@@ -481,20 +482,25 @@ function renderHome() {
     <h2>Tables ouvertes</h2>
     <div class="halls">${App.halls === null ? '<p class="hint" style="text-align:center">Chargement…</p>' : !App.halls.length ? '<p class="hint" style="text-align:center">Aucune table pour l\'instant. Crée la première !</p>' : App.halls.map(t => {
       const g = GAMES[t.gid];
-      return `<button class="hall" ${U.du({ app: 'enter', code: t.code })}><span class="he">${g ? g.emoji : '🪑'}</span><span class="hn"><b>${E(t.name)}</b><small>${g ? g.name : 'Au salon'} · ${t.on ? t.on + ' en ligne' : 'en pause'}</small></span><span aria-hidden="true">🔒</span></button>`;
+      return `<button class="hall" ${U.du({ app: 'enter', code: t.code })}><span class="he">${g ? g.emoji : '🪑'}</span><span class="hn"><b>${E(t.name)}</b><small>${g ? g.name : 'Au salon'} · ${t.on ? t.on + ' en ligne' : g ? 'en pause' : 'vide'}${t.by ? ' · par ' + E(t.by) : ''}</small></span><span aria-hidden="true">🔒</span></button>`;
     }).join('')}</div>
     <h2>Les jeux</h2>
     ${gameTiles(null, false)}
   </div>`;
 }
-function pinPanel(title, hint, btn, cmd, val) {
+const NICKS = ['Ronde', 'Ikea', 'Bancale', 'Basse', 'de Chevet', 'à Repasser', 'de Multiplication', 'des Matières', 'Pliante', 'de Ping-Pong', 'du Fond', 'VIP', 'à Langer', 'en Formica', 'Collante', 'de Mixage', 'des Tricheurs', 'Qui Grince', 'de Camping', 'des Mauvais Perdants', 'Sans Pieds', 'Rase', 'd\'Opération', 'de Belle-Maman'];
+function nick(not) { const l = NICKS.filter(x => x !== not); return l[Math.floor(Math.random() * l.length)]; }
+function pinPanel(title, hint, btn, cmd, val, extra) {
   return `<div class="home"><div class="panel"><h2>${title}</h2><p class="hint">${hint}</p>
+    ${extra || ''}
     <label for="pin">PIN à 4 chiffres</label>
     <input id="pin" class="pinput" inputmode="numeric" autocomplete="off" maxlength="4" value="${val}">
     <button class="btn go big" id="pinok" ${U.du({ app: cmd })} ${App.busy ? 'disabled' : ''}>${btn}</button>
     <button class="btn ghost" ${U.du({ app: 'home' })}>Retour</button></div></div>`;
 }
-function renderMake() { return pinPanel('Nouvelle table', 'Tes potes verront la table dans la liste, mais il faudra ce PIN pour entrer. Garde celui-ci ou choisis le tien.', 'Créer la table', 'make', App.pinDraft); }
+function renderMake() { return pinPanel('Nouvelle table', 'Tes potes la verront dans la liste, et il leur faudra le PIN pour entrer. Change le nom et le PIN si tu veux.', 'Créer la table', 'make', App.pinDraft, `
+    <label for="tn">Nom de la table</label>
+    <div class="tname"><span>Table</span><input id="tn" maxlength="24" autocomplete="off" value="${E(App.nickDraft)}"><button class="btn" title="Un autre surnom" aria-label="Un autre surnom" ${U.du({ app: 'nick' })}>🎲</button></div>`); }
 function renderPin() { return pinPanel(E(App.ask.name), App.ask.msg ? `<b style="color:var(--red)">${E(App.ask.msg)}</b>` : 'Demande le PIN à quelqu\'un de la table.', 'Entrer', 'pin', ''); }
 function renderWho() {
   return `<div class="home"><div class="panel"><h2>Qui es-tu ?</h2>
@@ -560,17 +566,18 @@ function readName() {
 }
 function appCmd(p) {
   switch (p.app) {
-    case 'create': if (readName()) { App.making = true; App.pinDraft = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, '0'); render(); } break;
+    case 'create': if (readName()) { App.making = true; App.nickDraft = nick(); App.pinDraft = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, '0'); render(); } break;
     case 'make': case 'pin': {
       const pin = String((document.getElementById('pin') || {}).value || '').trim();
       if (!/^\d{4}$/.test(pin)) { toast('Le PIN fait 4 chiffres'); return; }
-      if (p.app === 'make') { App.pinDraft = pin; createTable(pin); }
+      if (p.app === 'make') { App.pinDraft = pin; App.nickDraft = (document.getElementById('tn').value || '').trim() || nick(); createTable(pin, App.nickDraft); }
       else if (App.T && App.T.ws && App.T.ws.readyState === 1) { App.T.pin = pin; App.T.hi(); } else toast('Reconnexion en cours…');
       break;
     }
     case 'enter': if (readName()) joinTable(p.code); else { const i = document.getElementById('nm'); i.scrollIntoView({ block: 'center' }); i.focus(); } break;
     case 'invite': if (App.invite && readName()) joinTable(App.invite.code, App.invite.pin); break;
     case 'home': goHome(); break;
+    case 'nick': { const i = document.getElementById('tn'); i.value = App.nickDraft = nick(i.value); break; }
     case 'rejoin': { const l = sget('tablee-last'); if (l && readName()) joinTable(l.code); break; }
     case 'iam': if (App.T && App.T.ws && App.T.ws.readyState === 1) { App.T.as = p.as; App.T.hi(); } else toast('Reconnexion en cours…'); break;
     case 'leave': leave(); break;

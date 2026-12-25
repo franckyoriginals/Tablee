@@ -3,7 +3,8 @@ import { GAMES, U } from '../public/games.js';
 
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const AWAY = 25e3;          // hôte absent plus longtemps : un autre joueur prend la main
-const IDLE = 24 * 3600e3;   // table inactive : effacée
+const IDLE = 24 * 3600e3;   // partie en pause : effacée après 24 h
+const EMPTY = 3 * 3600e3;   // table vide sans partie en cours : effacée après 3 h
 const MAXP = 24;
 
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(4))].map(b => LETTERS[b % 24]).join('');
@@ -15,8 +16,9 @@ export default {
     if (url.pathname === '/api/new' && req.method === 'POST') {
       const b = await req.json().catch(() => ({}));
       const pin = String((b && b.pin) || ''), n = String((b && b.n) || '').trim().slice(0, 16);
+      const nick = String((b && b.name) || '').replace(/\s+/g, ' ').trim().replace(/^table /i, '').slice(0, 24);
       if (!/^\d{4}$/.test(pin)) return new Response('PIN invalide', { status: 400 });
-      for (let i = 0; i < 12; i++) { const code = newCode(); if (await env.TABLES.getByName(code).create(code, pin, n)) return Response.json({ code }); }
+      for (let i = 0; i < 12; i++) { const code = newCode(); if (await env.TABLES.getByName(code).create(code, pin, n, nick)) return Response.json({ code }); }
       return new Response('Réessaie', { status: 503 });
     }
     const m = url.pathname.match(/^\/ws\/([A-Z]{4})$/);
@@ -51,9 +53,9 @@ export class Table extends DurableObject {
     ctx.blockConcurrencyWhile(async () => { this.H = (await ctx.storage.get('H')) || null; });
   }
 
-  async create(code, pin, n) {
+  async create(code, pin, n, nick) {
     if (this.H) return false;
-    this.H = { code, pin, name: n ? 'Table de ' + n : 'Table ' + code, bad: {}, phase: 'lobby', gid: 'flip', host: null, players: [], seats: [], S: null, opts: {}, t: Date.now() };
+    this.H = { code, pin, by: n, name: 'Table ' + (nick || (n ? 'de ' + n : code)), bad: {}, phase: 'lobby', gid: 'flip', host: null, players: [], seats: [], S: null, opts: {}, t: Date.now() };
     await this.save(); return true;
   }
 
@@ -172,11 +174,11 @@ export class Table extends DurableObject {
 
   // met à jour la ligne de cette table dans le hall, seulement si elle a changé
   async announce() {
-    const H = this.H, on = H.players.filter(p => p.on).length, over = H.S && H.S.phase === 'gameEnd';
-    const info = on || (H.phase === 'game' && !over) ? { name: H.name, gid: H.phase === 'game' ? H.gid : null, on, seats: H.seats.length } : null;
+    const H = this.H, on = H.players.filter(p => p.on).length;
+    const info = { name: H.name, by: H.by || '', gid: H.phase === 'game' ? H.gid : null, on };
     const s = JSON.stringify(info); if (s === H.info) return;
     const hall = this.env.HALL.getByName('hall');
-    try { if (info) await hall.set(H.code, info); else await hall.drop(H.code); H.info = s; await this.save(); } catch (e) { console.error('hall', e); }
+    try { await hall.set(H.code, info); H.info = s; await this.save(); } catch (e) { console.error('hall', e); }
   }
 
   broadcast() {
@@ -188,9 +190,11 @@ export class Table extends DurableObject {
     }
   }
 
+  life() { const H = this.H; return H.phase === 'game' && H.S && H.S.phase !== 'gameEnd' ? IDLE : EMPTY; }
+
   // prochaine échéance : animation du jeu, relève de l'hôte, ou ménage
   due() {
-    const H = this.H, S = H.S, c = [H.t + IDLE];
+    const H = this.H, S = H.S, c = [H.t + this.life()];
     if (H.phase === 'game' && S && GAMES[H.gid].tick) {
       if (S.phase === 'place' || S.phase === 'trickEnd') c.push(S.nextAt);
       if (S.phase === 'pending') c.push(S.pend.until);
@@ -205,7 +209,7 @@ export class Table extends DurableObject {
   async alarm() {
     const H = this.H; if (!H) return;
     const now = Date.now();
-    if (now >= H.t + IDLE) {
+    if (now >= H.t + this.life()) {
       if (!this.sockets().length) { await this.env.HALL.getByName('hall').drop(H.code); this.H = null; await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); return; }
       H.t = now;
     }
