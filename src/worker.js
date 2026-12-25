@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { GAMES, U } from '../public/games.js';
+import { newVapid, vapidAuth, encrypt, cleanSub, waiting } from './push.js';
 
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const AWAY = 25e3;          // hôte absent plus longtemps : un autre joueur prend la main
@@ -12,6 +13,7 @@ const newCode = () => [...crypto.getRandomValues(new Uint8Array(4))].map(b => LE
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/api/push-key') return Response.json({ key: await env.HALL.getByName('hall').pushKey() });
     if (url.pathname === '/api/tables') return Response.json(await env.HALL.getByName('hall').list(), { headers: { 'cache-control': 'no-store' } });
     if (url.pathname === '/api/new' && req.method === 'POST') {
       const b = await req.json().catch(() => ({}));
@@ -35,6 +37,10 @@ export default {
 // Le hall : la liste des tables ouvertes, affichée à l'accueil (jamais les PIN).
 export class Hall extends DurableObject {
   async set(code, info) { await this.ctx.storage.put('t:' + code, { ...info, code, t: Date.now() }); }
+  // clé d'envoi des notifications : créée ici une seule fois, elle ne sort jamais du serveur
+  async vapid() { return this.v ||= await this.ctx.blockConcurrencyWhile(async () => { let v = await this.ctx.storage.get('vapid'); if (!v) await this.ctx.storage.put('vapid', v = await newVapid()); return v; }); }
+  async pushKey() { return (await this.vapid()).pub; }
+  async pushAuth(aud, site) { return vapidAuth(await this.vapid(), aud, site); }
   async drop(code) { await this.ctx.storage.delete('t:' + code); }
   async list() {
     const out = [], now = Date.now();
@@ -64,6 +70,7 @@ export class Table extends DurableObject {
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ ip });
+    if (this.H) this.H.site = new URL(req.url).origin;
     if (!this.H) { server.send(JSON.stringify({ t: 'gone', msg: 'Table introuvable. Vérifie le code.' })); server.close(1000); }
     else if (this.ctx.getWebSockets().length > MAXP * 3) { server.send(JSON.stringify({ t: 'gone', msg: 'La table est pleine.' })); server.close(1000); }
     return new Response(null, { status: 101, webSocket: client });
@@ -74,7 +81,9 @@ export class Table extends DurableObject {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m !== 'object') return;
     if (m.k === 'hi') return this.hello(ws, m);
-    const { pid } = ws.deserializeAttachment() || {}; if (!pid) return;
+    const at = ws.deserializeAttachment() || {}, { pid } = at; if (!pid) return;
+    if (m.k === 'vis') { ws.serializeAttachment({ ...at, vis: !!m.v, t: Date.now() }); return; }
+    if (m.k === 'sub' || m.k === 'unsub') return this.subscribe(ws, pid, m);
     if (m.k === 'bye') { ws.serializeAttachment(null); ws.close(1000); return this.left(pid, true); }
     const err = this.act(pid, m);
     if (err) { ws.send(JSON.stringify({ t: 'err', msg: String(err) })); return; }
@@ -120,7 +129,7 @@ export class Table extends DurableObject {
     }
     Object.assign(p, { n, on: true, off: 0 });
     if (H.S && H.S.names && H.S.names[pid]) H.S.names[pid] = n;
-    ws.serializeAttachment({ pid });
+    ws.serializeAttachment({ pid, vis: m.vis !== false, t: Date.now() });
     if (!H.host) H.host = pid;
     await this.commit();
   }
@@ -170,7 +179,43 @@ export class Table extends DurableObject {
     } else if (a.k === 'lobby') { H.phase = 'lobby'; H.S = null; H.seats = []; H.players = H.players.filter(p => p.on); }
   }
 
-  async commit() { this.H.t = Date.now(); await this.save(); this.broadcast(); await this.announce(); }
+  async commit() { this.H.t = Date.now(); const send = this.nudge(); await this.save(); this.broadcast(); if (send.length) this.ctx.waitUntil(this.push(send, 'C\'est à toi de jouer !', `${this.H.name} · ${GAMES[this.H.gid].name}`)); await this.announce(); }
+
+  async subscribe(ws, pid, m) {
+    const H = this.H, s = cleanSub(m.sub || {}, this.env.PUSH_TEST); H.subs = H.subs || {};
+    if (!s) { ws.send(JSON.stringify({ t: 'err', msg: 'Notifications impossibles sur ce navigateur' })); return; }
+    const l = (H.subs[pid] || []).filter(x => x.endpoint !== s.endpoint);
+    H.subs[pid] = m.k === 'sub' ? [...l, s].slice(-3) : l;
+    await this.save();
+    if (m.k === 'sub' && m.test) this.ctx.waitUntil(this.push([pid], 'Notifications activées 🔔', 'Tablée te préviendra quand ce sera à toi.', s));
+  }
+
+  // joueurs dont le tour vient de commencer et qui ne regardent pas l'appli (une seule notif par tour)
+  nudge() {
+    const H = this.H, w = H.phase === 'game' && H.S ? waiting(H.gid, GAMES[H.gid].view(H.S, Date.now())) : [];
+    const old = H.told || []; H.told = w;
+    return w.filter(p => !old.includes(p) && ((H.subs || {})[p] || []).length && !this.watching(p));
+  }
+  watching(pid) {
+    const now = Date.now();
+    return this.ctx.getWebSockets().some(ws => {
+      const a = ws.deserializeAttachment() || {}; if (ws.readyState !== 1 || a.pid !== pid || !a.vis) return false;
+      const ping = this.ctx.getWebSocketAutoResponseTimestamp(ws);
+      return now - Math.max(a.t || 0, ping ? ping.getTime() : 0) < 50e3; // l'appli fait signe toutes les 20 s
+    });
+  }
+  async push(pids, title, body, only) {
+    const H = this.H, hall = this.env.HALL.getByName('hall'), text = JSON.stringify({ title, body, code: H.code, tag: 'table-' + H.code });
+    const dead = [];
+    await Promise.all(pids.flatMap(p => (only ? [only] : H.subs[p] || []).map(async s => {
+      try {
+        const r = await fetch(s.endpoint, { method: 'POST', headers: { Authorization: await hall.pushAuth(new URL(s.endpoint).origin, H.site), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '10800', Urgency: 'high', Topic: 'table-' + H.code }, body: await encrypt(s, text) });
+        if (r.status === 404 || r.status === 410) dead.push(s.endpoint);
+        else if (!r.ok) console.error('push', r.status, (await r.text()).slice(0, 200));
+      } catch (e) { console.error('push', e.message); }
+    })));
+    if (dead.length && this.H) { for (const p in H.subs) H.subs[p] = H.subs[p].filter(s => !dead.includes(s.endpoint)); await this.save(); }
+  }
 
   // met à jour la ligne de cette table dans le hall, seulement si elle a changé
   async announce() {

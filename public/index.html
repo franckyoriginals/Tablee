@@ -3,6 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tablée</title>
 <meta name="theme-color" content="#f3e6cf">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Tablée">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>/*
@@ -370,17 +374,19 @@ class Table {
       if (m.t === 'who') { App.ask = null; App.who = m.players; App.busy = false; App.status = 'ok'; render(); return; }
       if (m.t === 'err') { toast(m.msg); return; }
       if (m.t === 'st') {
-        this.tries = 0; App.ask = null; App.who = null; App.me.pid = m.me; App.view = m.v;
+        const first = !this.in; this.in = true; this.tries = 0; App.ask = null; App.who = null; App.me.pid = m.me; App.view = m.v;
         const mine = m.v.players.find(p => p.pid === m.me); if (mine && mine.n !== App.me.n) { App.me.n = mine.n; sset('tablee-me', { n: mine.n }); }
         App.isHost = m.v.host === m.me; App.status = 'ok'; App.busy = false;
+        if (first) Notif.sync();
         sset('tablee-last', { code: this.code, name: m.v.name, t: Date.now() });
         render();
       }
     };
     ws.onclose = ws.onerror = () => { if (cur()) this.lost(); };
   }
-  hi() { this.ws.send(JSON.stringify({ k: 'hi', key: KEY, n: App.me.n, as: this.as, pin: this.pin })); }
+  hi() { this.ws.send(JSON.stringify({ k: 'hi', key: KEY, n: App.me.n, as: this.as, pin: this.pin, vis: !document.hidden })); }
   lost() {
+    this.in = false;
     const ws = this.ws; this.ws = null; clearTimeout(this.to); try { ws && ws.close(); } catch (e) { }
     App.status = 'lost'; render();
     this.rt = setTimeout(() => this.open(), Math.min(5000, 300 * 2 ** this.tries++));
@@ -397,7 +403,50 @@ class Table {
   stop() { this.dead = true; clearTimeout(this.rt); clearTimeout(this.to); try { this.ws && this.ws.close(); } catch (e) { } }
 }
 setInterval(() => { if (App.T && !document.hidden) App.T.check(); }, 20000);
-document.addEventListener('visibilitychange', () => { if (App.T && !document.hidden) App.T.check(); });
+document.addEventListener('visibilitychange', () => {
+  const T = App.T; if (T && T.ws && T.ws.readyState === 1) T.ws.send(JSON.stringify({ k: 'vis', v: !document.hidden }));
+  if (T && !document.hidden) { T.check(); Notif.clear(); }
+});
+window.addEventListener('pagehide', () => { const T = App.T; if (T && T.ws && T.ws.readyState === 1) T.ws.send(JSON.stringify({ k: 'vis', v: false })); });
+
+// ---------- notifications « à toi de jouer » ----------
+const Notif = {
+  reg: null, key: null,
+  ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+  ok: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
+  on() { return this.ok() && Notification.permission === 'granted' && sget('tablee-notif') === 1; },
+  async init() {
+    if (!('serviceWorker' in navigator)) return;
+    try {
+      navigator.serviceWorker.addEventListener('message', e => { const c = e.data && e.data.code; if (c && /^[A-Z]{4}$/.test(c) && !(App.T && App.T.code === c)) joinTable(c); });
+      this.reg = await navigator.serviceWorker.register('/sw.js');
+      this.key = (await (await fetch('/api/push-key')).json()).key;
+      if (App.T && App.T.in) this.sync();
+    } catch (e) { console.warn('notif', e); }
+  },
+  async sub() {
+    const reg = this.reg && await navigator.serviceWorker.ready; if (!reg || !this.key) throw new Error('pas prêt');
+    const raw = Uint8Array.from(atob(this.key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    let s = await reg.pushManager.getSubscription();
+    if (s && s.options.applicationServerKey && String(new Uint8Array(s.options.applicationServerKey)) !== String(raw)) { await s.unsubscribe(); s = null; }
+    s = s || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
+    const j = s.toJSON(); return { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth };
+  },
+  async sync(test) { if (!this.on() || !App.T) return; try { App.T.send({ k: 'sub', sub: await this.sub(), test: !!test }); } catch (e) { if (test) { sset('tablee-notif', null); toast('Notifications impossibles ici. Essaie dans Chrome ou Safari.'); render(); } } },
+  async toggle() {
+    if (this.on()) { try { App.T.send({ k: 'unsub', sub: await this.sub() }); } catch (e) { } sset('tablee-notif', null); toast('Notifications coupées'); render(); return; }
+    if (!this.ok()) { this.help(); return; }
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') { toast(p === 'denied' ? 'Notifications bloquées : autorise-les dans les réglages du navigateur' : 'Pas de souci, tu peux les activer plus tard'); return; }
+    sset('tablee-notif', 1); render(); await this.sync(true);
+  },
+  help() {
+    const m = document.getElementById('modal');
+    m.innerHTML = `<div class="mbox"><h2>🔔 Notifications</h2><div class="rules">${this.ios ? `<p>Sur iPhone, Tablée doit d'abord être sur ton écran d'accueil :</p><p>1. Dans <b>Safari</b>, touche <b>Partager</b>.<br>2. Choisis <b>Sur l'écran d'accueil</b>.<br>3. Ouvre Tablée avec sa nouvelle icône.<br>4. Entre dans ta table et touche 🔔.</p><p>La première fois, elle te redemandera le PIN, puis « Qui es-tu ? » : choisis ton nom pour reprendre ta place.</p>` : '<p>Ce navigateur ne gère pas les notifications. Si tu as ouvert le lien depuis Messenger ou Instagram, ouvre-le plutôt dans <b>Chrome</b>.</p>'}</div><button class="btn go" ${U.du({ app: 'close' })}>Compris</button></div>`;
+    m.classList.add('show');
+  },
+  async clear() { try { if (this.reg) for (const n of await this.reg.getNotifications()) n.close(); } catch (e) { } },
+};
 window.addEventListener('online', () => { if (App.T) App.T.check(); });
 
 async function loadHalls() {
@@ -525,6 +574,7 @@ function renderLobby(v) {
       <label>Joueurs (${on.length})</label>
       <div class="plist">${on.map(p => `<span class="pl${p.pid === v.host ? ' host' : ''}${p.pid === App.me.pid ? ' me' : ''}">${p.pid === v.host ? '👑 ' : ''}${E(p.n)}</span>`).join('')}</div>
       <p class="hint">Touche « Inviter » pour envoyer un lien direct. Sinon, tes potes trouvent la table à l'accueil et entrent le PIN <b>${E(v.pin || '')}</b>. La table reste ouverte même si tu fermes l'appli.</p>
+      <button class="btn${Notif.on() ? ' go' : ''}" ${U.du({ app: 'notif' })}>${Notif.on() ? '🔔 On te prévient quand c\'est à toi' : '🔔 Me prévenir quand c\'est à moi'}</button>
     </div>
     <h2 class="sect">${host ? 'Choisis le jeu' : 'Jeu choisi par l\'hôte'}</h2>
     ${gameTiles(v.gid, host)}
@@ -543,7 +593,7 @@ function renderGame(v) {
   const off = v.players.filter(p => !p.on && v.seats.includes(p.pid));
   return `<div class="game g-${v.gid}">
     <div class="topbar"><button class="btn ghost sm" ${U.du({ app: 'leave' })}>←</button><div class="gt">${g.emoji} ${g.name}</div><span class="code" title="PIN de la table">${E(v.pin || v.code)}</span>
-      <button class="btn ghost sm" title="Règles" ${U.du({ app: 'rules', gid: v.gid })}>📖</button>${App.isHost ? `<button class="btn ghost sm" title="Retour au salon" ${U.da({ k: 'lobby' })}>🏠</button>` : ''}</div>
+      <button class="btn ${Notif.on() ? 'go' : 'ghost'} sm" title="${Notif.on() ? 'Notifications activées' : 'Me prévenir quand c\'est à moi'}" ${U.du({ app: 'notif' })}>${Notif.on() ? '🔔' : '🔕'}</button><button class="btn ghost sm" title="Règles" ${U.du({ app: 'rules', gid: v.gid })}>📖</button>${App.isHost ? `<button class="btn ghost sm" title="Retour au salon" ${U.da({ k: 'lobby' })}>🏠</button>` : ''}</div>
     ${App.status === 'lost' ? '<div class="banner">Connexion perdue, reconnexion…</div>' : ''}
     ${off.length ? `<div class="banner">Déconnecté : ${off.map(p => E(p.n)).join(', ')}${App.isHost ? ' — attends son retour ou repasse par le salon 🏠.' : ''}</div>` : ''}
     ${body}
@@ -577,6 +627,7 @@ function appCmd(p) {
     case 'enter': if (readName()) joinTable(p.code); else { const i = document.getElementById('nm'); i.scrollIntoView({ block: 'center' }); i.focus(); } break;
     case 'invite': if (App.invite && readName()) joinTable(App.invite.code, App.invite.pin); break;
     case 'home': goHome(); break;
+    case 'notif': Notif.toggle(); break;
     case 'nick': { const i = document.getElementById('tn'); i.value = App.nickDraft = nick(i.value); break; }
     case 'rejoin': { const l = sget('tablee-last'); if (l && readName()) joinTable(l.code); break; }
     case 'iam': if (App.T && App.T.ws && App.T.ws.readyState === 1) { App.T.as = p.as; App.T.hi(); } else toast('Reconnexion en cours…'); break;
@@ -624,5 +675,5 @@ function readHash() {
   if (App.me.n) joinTable(m[1], m[2]); else { App.invite = { code: m[1], pin: m[2] }; render(); }
 }
 window.addEventListener('hashchange', readHash);
-render(); readHash(); loadHalls();
+render(); readHash(); loadHalls(); Notif.init(); Notif.clear();
 </script></body></html>

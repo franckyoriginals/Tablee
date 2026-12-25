@@ -1,0 +1,9 @@
+{
+  "name": "Tablée", "short_name": "Tablée", "description": "Jeux de cartes entre amis, chacun sur son téléphone.",
+  "lang": "fr", "id": "/", "start_url": "/", "display": "standalone", "background_color": "#f3e6cf", "theme_color": "#f3e6cf",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
