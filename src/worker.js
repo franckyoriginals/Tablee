@@ -64,9 +64,22 @@ export class Table extends DurableObject {
     const H = this.H;
     if (typeof m.key !== 'string' || !/^[0-9a-f]{32}$/.test(m.key)) return;
     const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(H.code + m.key)));
-    const pid = 'p' + [...d.slice(0, 6)].map(b => b.toString(16).padStart(2, '0')).join('');
-    const n = String(m.n || '').trim().slice(0, 16) || 'Joueur';
+    const own = 'p' + [...d.slice(0, 6)].map(b => b.toString(16).padStart(2, '0')).join('');
+    H.alias = H.alias || {};
+    let pid = H.alias[own] || own, n = String(m.n || '').trim().slice(0, 16) || 'Joueur';
     let p = H.players.find(x => x.pid === pid);
+    // appareil inconnu : on propose de reprendre la place d'un joueur déjà inscrit
+    if (!p || (H.phase === 'game' && !H.seats.includes(pid))) {
+      const list = H.players.filter(x => x.pid !== own && (H.phase === 'game' ? H.seats.includes(x.pid) : !x.on));
+      const c = list.find(x => x.pid === m.as);
+      if (c) {
+        H.players = H.players.filter(x => x.pid !== own || H.seats.includes(own));
+        if (H.host === own) H.host = c.pid;
+        H.alias[own] = pid = c.pid; p = c; n = c.n;
+      } else if (m.as !== 'new' && list.length) {
+        ws.send(JSON.stringify({ t: 'who', players: list.map(x => ({ pid: x.pid, n: x.n, on: !!x.on })) })); return;
+      }
+    }
     if (!p) {
       if (H.players.length >= MAXP) H.players = H.players.filter(x => x.on || H.seats.includes(x.pid));
       if (H.players.length >= MAXP) { ws.send(JSON.stringify({ t: 'gone', msg: 'La table est pleine.' })); ws.close(1000); return; }

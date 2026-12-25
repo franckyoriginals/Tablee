@@ -350,22 +350,26 @@ class Table {
     const ws = this.ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/ws/' + this.code);
     const cur = () => this.ws === ws && !this.dead;
     this.to = setTimeout(() => { if (cur() && ws.readyState !== 1) this.lost(); }, 8000);
-    ws.onopen = () => { if (cur()) ws.send(JSON.stringify({ k: 'hi', key: KEY, n: App.me.n })); };
+    ws.onopen = () => { if (cur()) this.hi(); };
     ws.onmessage = e => {
       if (!cur()) return;
       this.seen = Date.now();
       if (e.data === 'pong') return;
       let m; try { m = JSON.parse(e.data); } catch (x) { return; }
       if (m.t === 'gone') { this.stop(); sset('tablee-last', null); goHome(); toast(m.msg); return; }
+      if (m.t === 'who') { App.who = m.players; App.busy = false; App.status = 'ok'; render(); return; }
       if (m.t === 'err') { toast(m.msg); return; }
       if (m.t === 'st') {
-        this.tries = 0; App.me.pid = m.me; App.view = m.v; App.isHost = m.v.host === m.me; App.status = 'ok'; App.busy = false;
+        this.tries = 0; App.who = null; App.me.pid = m.me; App.view = m.v;
+        const mine = m.v.players.find(p => p.pid === m.me); if (mine && mine.n !== App.me.n) { App.me.n = mine.n; sset('tablee-me', { n: mine.n }); }
+        App.isHost = m.v.host === m.me; App.status = 'ok'; App.busy = false;
         sset('tablee-last', { code: this.code, t: Date.now() });
         render();
       }
     };
     ws.onclose = ws.onerror = () => { if (cur()) this.lost(); };
   }
+  hi() { this.ws.send(JSON.stringify({ k: 'hi', key: KEY, n: App.me.n, as: this.as })); }
   lost() {
     const ws = this.ws; this.ws = null; clearTimeout(this.to); try { ws && ws.close(); } catch (e) { }
     App.status = 'lost'; render();
@@ -396,7 +400,7 @@ async function createTable() {
 }
 function joinTable(code) {
   if (App.T) App.T.stop();
-  Object.assign(App, { isHost: false, busy: true, status: 'connecting', screen: 'table', view: null });
+  Object.assign(App, { isHost: false, busy: true, status: 'connecting', screen: 'table', view: null, who: null });
   history.replaceState(null, '', '#' + code);
   render(); App.T = new Table(code);
 }
@@ -404,7 +408,7 @@ function send(a) { if (App.T) App.T.send(a); }
 function goHome() {
   if (App.T) App.T.stop();
   history.replaceState(null, '', location.pathname);
-  Object.assign(App, { T: null, isHost: false, view: null, screen: 'home', status: '', busy: false, codeDraft: '' });
+  Object.assign(App, { T: null, isHost: false, view: null, screen: 'home', status: '', busy: false, codeDraft: '', who: null });
   render();
 }
 function leave() { if (App.T && App.status === 'ok') App.T.send({ k: 'bye' }); goHome(); }
@@ -420,6 +424,7 @@ function render() {
   if (ae && ae.id === 'code') App.codeDraft = ae.value;
   let h = '';
   if (App.screen === 'home') h = renderHome();
+  else if (App.who) h = renderWho();
   else if (!App.view) h = renderWaiting();
   else if (App.view.phase === 'lobby') h = renderLobby(App.view);
   else h = renderGame(App.view);
@@ -460,6 +465,14 @@ function renderHome() {
     </div>
     ${gameTiles(null, false)}
   </div>`;
+}
+function renderWho() {
+  return `<div class="home"><div class="panel"><h2>Qui es-tu ?</h2>
+    <p class="hint">Reprends ta place à la table ${E(App.T.code)}, avec tes cartes et ton score.</p>
+    ${App.who.map(p => `<button class="btn big" ${U.du({ app: 'iam', as: p.pid })}>${E(p.n)}${p.on ? ' <span class="chip on">connecté</span>' : ''}</button>`).join('')}
+    <div class="or"><span>ou</span></div>
+    <button class="btn go" ${U.du({ app: 'iam', as: 'new' })}>Je suis nouveau</button>
+    <button class="btn ghost" ${U.du({ app: 'leave' })}>Retour</button></div></div>`;
 }
 function renderWaiting() {
   const msg = { connecting: 'Connexion à la table…', lost: 'Connexion perdue, on se reconnecte…' }[App.status] || 'Connexion…';
@@ -524,6 +537,7 @@ function appCmd(p) {
       joinTable(c); break;
     }
     case 'rejoin': { const l = sget('tablee-last'); if (l && readName()) joinTable(l.code); break; }
+    case 'iam': if (App.T && App.T.ws && App.T.ws.readyState === 1) { App.T.as = p.as; App.T.hi(); } else toast('Reconnexion en cours…'); break;
     case 'leave': leave(); break;
     case 'rules': showRules(p.gid); break;
     case 'close': document.getElementById('modal').classList.remove('show'); break;
