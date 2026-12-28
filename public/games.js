@@ -1707,4 +1707,73 @@ var U = {
 })();
 
 
+// ===== Course de pickups =====
+// Ici : le salon de départ, l'ordre d'arrivée et la fin. La course elle-même est dans course.html, et le serveur arbitre les objets (worker.js).
+(function () {
+  const BOTS = ['Lola', 'Marco', 'Inès'], COUL = 8, PLACES = 4;
+  function depart(S, now) {
+    const pris = Object.values(S.teinte), libres = U.shuffle([...Array(COUL).keys()].filter(c => !pris.includes(c)));
+    const cars = S.order.map(p => ({ id: p, n: S.names[p], c: S.teinte[p] }));
+    if (S.bots) for (let i = 0; cars.length < PLACES; i++) cars.push({ id: 'bot' + i, n: BOTS[i], c: libres[i], bot: 1 });
+    S.cars = U.shuffle(cars); S.phase = 'course'; S.t0 = now + 5000; S.dueAt = S.t0 + 480e3;
+  }
+  function finir(S) {
+    S.phase = 'gameEnd'; S.dueAt = null;
+    const a = Object.keys(S.fini).sort((x, y) => S.fini[x] - S.fini[y]); S.win = a.slice(0, 1);
+  }
+  GAMES.course = {
+    id: 'course', name: 'Virage Soleil', emoji: '🛻', tag: 'Course de pickups en 3D : drifte, casse les caisses mystères et vide ta benne sur tes potes.',
+    min: 1, max: PLACES,
+    opts: [
+      { k: 'tours', label: 'Tours', ch: [['2', '2'], ['3', '3'], ['5', '5']], def: '3' },
+      { k: 'rivaux', label: 'Places vides', ch: [['oui', 'Rivaux automatiques'], ['non', 'Juste nous']], def: 'oui' },
+    ],
+    init(players, opts, now) {
+      const S = { order: players.map(p => p.pid), names: {}, teinte: {}, ready: {}, cars: [], tours: +opts.tours, bots: opts.rivaux === 'oui', phase: 'garage', t0: 0, fini: {}, win: null, dueAt: now + 60e3 };
+      players.forEach((p, i) => { S.names[p.pid] = p.n; S.teinte[p.pid] = i; });
+      return S;
+    },
+    act(S, pid, a, now) {
+      if (S.phase !== 'garage') return null;
+      if (a.k === 'teinte') {
+        if (!Number.isInteger(a.c) || a.c < 0 || a.c >= COUL) return 'Couleur inconnue';
+        if (S.order.some(p => p !== pid && S.teinte[p] === a.c)) return a.doux ? null : 'Couleur déjà prise';
+        S.teinte[pid] = a.c;
+      } else if (a.k === 'pret') {
+        S.ready[pid] = true; S.dueAt = S.dueAt || now + 30e3;
+        if (S.order.every(p => S.ready[p])) depart(S, now);
+      } else return 'Action inconnue';
+      return null;
+    },
+    // au bout du délai, on part sans attendre ceux qui ne sont pas prêts
+    tick(S, now) {
+      if (!S.dueAt || now < S.dueAt) return false;
+      if (S.phase === 'garage') { if (S.order.some(p => S.ready[p])) depart(S, now); else S.dueAt = null; }
+      else if (S.phase === 'course') finir(S);
+      return true;
+    },
+    arrivee(S, id, t, now) {
+      const reel = (now - S.t0) / 1000;
+      if (S.phase !== 'course' || S.fini[id] || !S.cars.some(c => c.id === id) || !(t >= 10 * S.tours) || Math.abs(t - reel) > 3) return false;
+      S.fini[id] = t;
+      if (S.cars.every(c => c.bot || S.fini[c.id])) finir(S); else S.dueAt = Math.min(S.dueAt, now + 60e3);
+      return true;
+    },
+    view(S) { return S; },
+    // ce qu'on voit derrière la course, ou quand on regarde sans jouer
+    render(v, me) {
+      const E = U.esc, l = v.phase === 'garage' ? v.order.map(p => [v.names[p], v.ready[p] ? 'prêt' : 'choisit son pickup'])
+        : v.cars.slice().sort((a, b) => (v.fini[a.id] || 1e9) - (v.fini[b.id] || 1e9)).map(c => [c.n, v.fini[c.id] ? v.fini[c.id].toFixed(2).replace('.', ',') + ' s' : 'en course']);
+      return `<div class="actionbar"><div class="summary"><h3>${v.phase === 'gameEnd' ? 'Arrivée' : v.phase === 'garage' ? 'Au garage' : 'Course en cours'}</h3><table>${l.map(x => `<tr><td>${E(x[0])}</td><td>${E(x[1])}</td></tr>`).join('')}</table>${v.order.includes(me) ? '' : '<div class="hint">Tu regardes : la course se joue à 4 maximum. Tu pourras courir à la prochaine si une place se libère.</div>'}</div></div>`;
+    },
+    onUi() { },
+    rules: `
+<p><b>But :</b> finir premier. Jusqu'à 4 pickups, et des rivaux automatiques prennent les places vides.</p>
+<p><b>Au téléphone :</b> le pickup accélère tout seul. Dirige à gauche, drifte à droite pour remplir le turbo.</p>
+<p><b>Au clavier :</b> flèches pour conduire, Espace pour drifter, Maj pour le turbo, E pour l'objet, R pour te remettre en piste.</p>
+<p><b>Caisses mystères :</b> l'objet gagné se pose dans ta benne. 🛞 Pneu fou, 🛢️ baril d'huile, cônes, 🚀 réacteur, 🛡️ champ de force ou 📯 klaxon géant.</p>
+<p>Si tu perds la connexion, un pilote automatique prend le volant jusqu'à ton retour.</p>`,
+  };
+})();
+
 if (typeof module !== 'undefined') module.exports = { GAMES, U };

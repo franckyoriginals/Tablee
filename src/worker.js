@@ -82,6 +82,7 @@ export class Table extends DurableObject {
     if (!m || typeof m !== 'object') return;
     if (m.k === 'hi') return this.hello(ws, m);
     const at = ws.deserializeAttachment() || {}, { pid } = at; if (!pid) return;
+    if (m.k === 'r') return this.race(ws, pid, m);
     if (m.k === 'vis') { ws.serializeAttachment({ ...at, vis: !!m.v, t: Date.now() }); return; }
     if (m.k === 'sub' || m.k === 'unsub') return this.subscribe(ws, pid, m);
     if (m.k === 'bye') { ws.serializeAttachment(null); ws.close(1000); return this.left(pid, true); }
@@ -132,6 +133,72 @@ export class Table extends DurableObject {
     ws.serializeAttachment({ pid, vis: m.vis !== false, t: Date.now() });
     if (!H.host) H.host = pid;
     await this.commit();
+  }
+
+  // ---------- course : positions relayées en direct, sans rien écrire en mémoire durable ----------
+  relay(m, but) { const s = JSON.stringify({ t: 'r', ...m }); for (const { ws } of this.sockets()) if (ws !== but) try { ws.send(s); } catch { } }
+
+  // qui conduit les rivaux et les absents : le premier joueur dont l'appareil répond
+  roles(R, S, now, to) {
+    const H = this.H, la = p => { const x = H.players.find(y => y.pid === p); return x && x.on && now - (R.vu[p] || S.t0 + 1500) < 2500; };
+    const abs = S.order.filter(p => !la(p)), pil = S.order.includes(R.pil) && !abs.includes(R.pil) ? R.pil : S.order.find(la) || null;
+    const key = pil + '|' + abs; if (key === R.key && !to) return;
+    R.key = key; R.pil = pil; R.abs = abs;
+    if (to) to.send(JSON.stringify({ t: 'r', pil, abs })); else this.relay({ pil, abs });
+  }
+
+  async race(ws, pid, m) {
+    const H = this.H, S = H.S, now = Date.now(), num = x => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) < 1e5;
+    if (num(m.p) || typeof m.p === 'number') { ws.send(JSON.stringify({ t: 'r', p: m.p, s: now })); return; }
+    if (H.phase !== 'game' || H.gid !== 'course' || !S.t0 || !S.order.includes(pid)) return;
+    if (!this.R || this.R.t0 !== S.t0) this.R = { t0: S.t0, vu: {}, pos: {}, le: {}, box: {}, obj: {}, pret: {}, champ: {}, tou: {}, viv: new Map(), n: 0, pil: null, abs: [], key: '' };
+    const R = this.R, mien = s => s === pid || (R.pil === pid && S.cars.some(c => c.id === s && (c.bot || R.abs.includes(s))));
+    R.vu[pid] = now; this.roles(R, S, now);
+    for (const [id, a] of R.viv) if (now > a.fin) R.viv.delete(id);
+    if (m.q) {
+      this.roles(R, S, now, ws);
+      const viv = [...R.viv].map(([id, a]) => ({ ...a.u, id, d: now - a.t, pris: a.pris }));
+      const mes = R.le[pid] || now;
+      ws.send(JSON.stringify({ t: 'r', snap: { pos: R.pos, d: Math.min(300, now - mes), obj: R.obj, box: Object.entries(R.box).filter(([, t]) => t > now).map(([i, t]) => [+i, t - now]), viv } })); return;
+    }
+    if (Array.isArray(m.c)) {
+      const c = m.c.slice(0, 4).filter(x => Array.isArray(x) && x.length === 11 && x.slice(1).every(num) && mien(x[0]));
+      for (const x of c) { R.pos[x[0]] = x; R.le[x[0]] = now; }
+      if (c.length) this.relay({ c }, ws); return;
+    }
+    if (S.phase !== 'course' || now < S.t0 || typeof m.s !== 'string' || !mien(m.s) || S.fini[m.s]) return;
+    const s = m.s, me = R.pos[s];
+    if (num(m.f)) { if (me && me[6] >= S.tours * 720 - 40 && GAMES.course.arrivee(S, s, m.f, now)) await this.commit(); return; }
+    if (Number.isInteger(m.b)) { // caisse : au premier arrivé, et c'est le serveur qui tire l'objet
+      if (m.b < 0 || m.b > 23 || R.box[m.b] > now) return;
+      R.box[m.b] = now + 4000; let o = null;
+      if (!R.obj[s]) {
+        const rg = S.cars.map(c => c.id).sort((a, b) => (R.pos[b] || [])[6] - (R.pos[a] || [])[6]).indexOf(s);
+        const l = rg === 0 ? ['huile', 'cones', 'champ', 'huile', 'klaxon'] : rg === S.cars.length - 1 ? ['fusee', 'fusee', 'pneu', 'klaxon', 'champ'] : ['pneu', 'pneu', 'fusee', 'huile', 'cones', 'champ', 'klaxon'];
+        o = R.obj[s] = l[Math.floor(Math.random() * l.length)]; R.pret[s] = now + 700;
+      }
+      this.relay({ b: m.b, s, o }); return;
+    }
+    if (m.u) {
+      if (!R.obj[s] || R.obj[s] !== m.u || now < R.pret[s] || ![m.x, m.z, m.cap, m.tot, m.lat, m.v].every(num)) return;
+      delete R.obj[s];
+      const id = ++R.n, u = { u: m.u, s, x: m.x, z: m.z, cap: m.cap, tot: m.tot, lat: m.lat, v: Math.min(m.v, 95) };
+      if (m.u === 'champ') R.champ[s] = now + 8000;
+      if (['huile', 'cones', 'pneu'].includes(m.u)) R.viv.set(id, { u, t: now, fin: now + (m.u === 'pneu' ? 5500 : 26500), pris: [] });
+      this.relay({ ...u, id });
+      if (m.u === 'klaxon') for (const c of S.cars) { const p = R.pos[c.id]; if (c.id !== s && p && Math.hypot(p[1] - m.x, p[2] - m.z) < 26) this.touche(R, S, c.id, s, id, 0, now); }
+      return;
+    }
+    if (Number.isInteger(m.h)) { // la victime voit l'objet la toucher ; le serveur vérifie qu'il existe encore
+      const a = R.viv.get(m.h), i = m.i === 1 || m.i === 2 ? m.i : 0; if (!a || a.pris.includes(i)) return;
+      if (!this.touche(R, S, s, a.u.s, m.h, i, now)) return;
+      if (a.u.u === 'huile') a.fin = Math.min(a.fin, now + 6000); else if (a.u.u === 'pneu') R.viv.delete(m.h); else a.pris.push(i);
+    }
+  }
+  touche(R, S, s, par, h, i, now) {
+    if (S.fini[s] || R.tou[s] > now) return false;
+    const bl = R.champ[s] > now; R.champ[s] = 0; R.tou[s] = now + (bl ? 600 : 1300);
+    this.relay({ h, i, s, par, bl }); return true;
   }
 
   webSocketClose(ws) { return this.dropped(ws); }
@@ -243,6 +310,7 @@ export class Table extends DurableObject {
     if (H.phase === 'game' && S && GAMES[H.gid].tick) {
       if (S.phase === 'place' || S.phase === 'trickEnd') c.push(S.nextAt);
       if (S.phase === 'pending') c.push(S.pend.until);
+      if (S.dueAt) c.push(S.dueAt);
       if (S.flashUntil && !S.flashDone) c.push(S.flashUntil);
     }
     const h = H.players.find(p => p.pid === H.host);

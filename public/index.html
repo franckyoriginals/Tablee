@@ -84,7 +84,8 @@ footer{font-size:13px;text-align:center;font-weight:800}
 .tile:after{content:"";position:absolute;right:-26px;top:-26px;width:92px;height:92px;border-radius:50%;border:var(--bw) solid var(--line);
   background-image:radial-gradient(circle,#0003 1.4px,transparent 1.7px);background-size:8px 8px}
 .t-flip:after{background-color:var(--yellow)} .t-flipv:after{background-color:var(--red)} .t-bulls:after{background-color:var(--blue)} .t-kittens:after{background-color:var(--purple)}
-.t-piment:after{background-color:var(--orange)} .t-fish:after{background-color:var(--teal)} .t-codes:after{background-color:var(--pink)} .t-duo:after{background-color:#5bc85b} .t-navale:after{background-color:#3aa7d8}
+.t-piment:after{background-color:var(--orange)} .t-fish:after{background-color:var(--teal)} .t-codes:after{background-color:var(--pink)} .t-duo:after{background-color:#5bc85b} .t-navale:after{background-color:#3aa7d8} .t-course:after{background-color:#e0653a}
+#course{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:30;background:#8d8a8c}
 .tile.pick{cursor:pointer;transition:transform .1s}
 .tile.pick:hover{transform:translate(-2px,-2px);box-shadow:var(--pop-l)}
 .tile.sel{background:#fff1c9;box-shadow:var(--pop-l),0 0 0 4px var(--yellow)}
@@ -335,7 +336,7 @@ footer{font-size:13px;text-align:center;font-weight:800}
 <script src="/games.js"></script>
 <script>
 // ===== Application =====
-const ORDER = ['flip', 'flipv', 'bulls', 'kittens', 'piment', 'fish', 'codes', 'duo', 'navale'];
+const ORDER = ['flip', 'flipv', 'bulls', 'kittens', 'piment', 'fish', 'codes', 'duo', 'navale', 'course'];
 const sget = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const sset = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
 // clé secrète de l'appareil : c'est elle qui permet de reprendre sa place (jamais montrée aux autres)
@@ -373,6 +374,7 @@ class Table {
       if (m.t === 'pin') { const w = document.getElementById('pin'); if (w) w.value = ''; this.pin = undefined; App.ask = { name: m.name, msg: m.msg }; App.busy = false; App.status = 'ok'; render(); const i = document.getElementById('pin'); if (i) i.focus(); return; }
       if (m.t === 'who') { App.ask = null; App.who = m.players; App.busy = false; App.status = 'ok'; render(); return; }
       if (m.t === 'err') { toast(m.msg); return; }
+      if (m.t === 'r') { Course.post({ r: m }); return; }
       if (m.t === 'st') {
         const first = !this.in; this.in = true; this.tries = 0; App.ask = null; App.who = null; App.me.pid = m.me; App.view = m.v;
         const mine = m.v.players.find(p => p.pid === m.me); if (mine && mine.n !== App.me.n) { App.me.n = mine.n; sset('tablee-me', { n: mine.n }); }
@@ -388,7 +390,7 @@ class Table {
   lost() {
     this.in = false;
     const ws = this.ws; this.ws = null; clearTimeout(this.to); try { ws && ws.close(); } catch (e) { }
-    App.status = 'lost'; render();
+    App.status = 'lost'; Course.post({ co: false }); render();
     this.rt = setTimeout(() => this.open(), Math.min(5000, 300 * 2 ** this.tries++));
   }
   // au réveil du téléphone ou après un silence : on vérifie que la ligne est vivante
@@ -408,6 +410,26 @@ document.addEventListener('visibilitychange', () => {
   if (T && !document.hidden) { T.check(); Notif.clear(); }
 });
 window.addEventListener('pagehide', () => { const T = App.T; if (T && T.ws && T.ws.readyState === 1) T.ws.send(JSON.stringify({ k: 'vis', v: false })); });
+
+// ---------- course de pickups : une page à part, dans un cadre qui reste ouvert d'un rendu à l'autre ----------
+const Course = {
+  f: null, ok: false,
+  post(m) { if (this.f && this.ok) this.f.contentWindow.postMessage({ tablee: 1, ...m }, location.origin); },
+  sync() {
+    const v = App.view, on = App.screen === 'table' && !App.ask && !App.who && v && v.phase === 'game' && v.gid === 'course' && v.seats.includes(App.me.pid);
+    if (!on) { if (this.f) { this.f.remove(); this.f = null; this.ok = false; } return; }
+    if (!this.f) { const f = this.f = document.createElement('iframe'); f.id = 'course'; f.title = 'Course'; f.allow = 'autoplay; fullscreen'; f.src = '/course?table'; document.body.append(f); f.focus(); }
+    if (App.status === 'ok') { this.post({ st: { me: App.me.pid, host: App.isHost, players: v.players, g: v.g } }); this.post({ co: true }); }
+  },
+};
+window.addEventListener('message', e => {
+  const f = Course.f, m = e.data; if (!f || e.source !== f.contentWindow || e.origin !== location.origin || !m || !m.course) return;
+  if (m.pret) { Course.ok = true; Course.sync(); }
+  else if (m.quitter) leave();
+  else if (m.g) send({ k: 'g', g: m.g });
+  else if (m.a) send(m.a);
+  else if (m.r && App.T && App.T.in && App.T.ws && App.T.ws.readyState === 1) App.T.ws.send(JSON.stringify({ ...m.r, k: 'r' }));
+});
 
 // ---------- notifications « à toi de jouer » ----------
 const Notif = {
@@ -500,6 +522,7 @@ function render() {
   el.innerHTML = h;
   for (const id in drafts) { const n = document.getElementById(id); if (n && id !== 'nm') n.value = drafts[id]; }
   if (ae && ae.id && document.getElementById(ae.id)) { const n = document.getElementById(ae.id); if (aeVal !== null) n.value = aeVal; n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) { } }
+  Course.sync();
   const cd = el.querySelector('.cd');
   if (cd) { App.cdEnd = Date.now() + (+cd.dataset.left); App.cdTotal = +cd.dataset.total; updateCd(); }
 }
