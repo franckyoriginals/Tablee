@@ -1725,11 +1725,12 @@ var U = {
     id: 'course', name: 'Virage Soleil', emoji: '🛻', tag: 'Course de pickups en 3D : drifte, casse les caisses mystères et vide ta benne sur tes potes.',
     min: 1, max: PLACES,
     opts: [
+      { k: 'circuit', label: 'Circuit', ch: [['baie', 'Baie du Soleil'], ['canyon', 'Canyon Rouge'], ['neige', 'Col Blanc'], ['port', 'Port de Nuit'], ['hasard', '🎲 Au hasard']], def: 'baie' },
       { k: 'tours', label: 'Tours', ch: [['2', '2'], ['3', '3'], ['5', '5']], def: '3' },
       { k: 'rivaux', label: 'Places vides', ch: [['oui', 'Rivaux automatiques'], ['non', 'Juste nous']], def: 'oui' },
     ],
     init(players, opts, now) {
-      const S = { order: players.map(p => p.pid), names: {}, teinte: {}, ready: {}, cars: [], tours: +opts.tours, bots: opts.rivaux === 'oui', phase: 'garage', t0: 0, fini: {}, win: null, dueAt: now + 60e3 };
+      const S = { order: players.map(p => p.pid), names: {}, teinte: {}, ready: {}, cars: [], circuit: opts.circuit === 'hasard' ? U.shuffle(['baie', 'canyon', 'neige', 'port'])[0] : opts.circuit, tours: +opts.tours, bots: opts.rivaux === 'oui', phase: 'garage', t0: 0, fini: {}, win: null, dueAt: now + 60e3 };
       players.forEach((p, i) => { S.names[p.pid] = p.n; S.teinte[p.pid] = i; });
       return S;
     },
@@ -1772,6 +1773,7 @@ var U = {
 <p><b>Au téléphone :</b> le pickup accélère tout seul. Dirige à gauche, drifte à droite pour remplir le turbo.</p>
 <p><b>Au clavier :</b> flèches pour conduire, Espace pour drifter, Maj pour le turbo, E pour l'objet, R pour te remettre en piste.</p>
 <p><b>Caisses mystères :</b> l'objet gagné se pose dans ta benne. 🛞 Pneu fou, 🛢️ baril d'huile, cônes, 🚀 réacteur, 🛡️ champ de force ou 📯 klaxon géant.</p>
+<p><b>Quatre circuits :</b> Baie du Soleil, Canyon Rouge, Col Blanc (ça glisse !) et Port de Nuit.</p>
 <p>Si tu perds la connexion, un pilote automatique prend le volant jusqu'à ton retour.</p>`,
   };
 })();

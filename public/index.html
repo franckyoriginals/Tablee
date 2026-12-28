@@ -418,7 +418,7 @@ const Course = {
   sync() {
     const v = App.view, on = App.screen === 'table' && !App.ask && !App.who && v && v.phase === 'game' && v.gid === 'course' && v.seats.includes(App.me.pid);
     if (!on) { if (this.f) { this.f.remove(); this.f = null; this.ok = false; } return; }
-    if (!this.f) { const f = this.f = document.createElement('iframe'); f.id = 'course'; f.title = 'Course'; f.allow = 'autoplay; fullscreen'; f.src = '/course?table'; document.body.append(f); f.focus(); }
+    if (!this.f) { const f = this.f = document.createElement('iframe'); f.id = 'course'; f.title = 'Course'; f.allow = 'autoplay; fullscreen'; f.src = '/course?table=' + encodeURIComponent((v.g && v.g.circuit) || 'baie'); document.body.append(f); f.focus(); }
     if (App.status === 'ok') { this.post({ st: { me: App.me.pid, host: App.isHost, players: v.players, g: v.g } }); this.post({ co: true }); }
   },
 };
