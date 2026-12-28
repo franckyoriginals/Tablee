@@ -89,7 +89,7 @@ const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem('virage-'+k))??d}c
 const chrono=t=>floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
 
 /* ---------- Réglages : c'est ici qu'on change la conduite ---------- */
-const R={tours:3,vmax:58,turbo:78,accel:27,frein:48,braquage:1.75,braquageDrift:2.5,grip:8,gripDrift:1.9,demiPiste:8,mur:15};
+const R={tours:3,vmax:44,turbo:59,fusee:67,accel:20,frein:38,braquage:1.2,braquageDrift:1.75,douceur:6,grip:8,gripDrift:1.9,demiPiste:8,mur:15};
 const TRACE=[[-120,60],[-130,0],[-108,-60],[-55,-85],[0,-62],[45,-92],[102,-85],[132,-35],[98,8],[42,0],[14,34],[58,64],[52,108],[-8,112],[-42,72],[-84,98]];
 
 /* ---------- Outils de textures : tout est généré ici, aucune image à charger ---------- */
@@ -387,7 +387,7 @@ function poserObjet(u){const c=u.u,o=u.de||bySlot(u.s);if(!o)return;const p=pt(u
  const ajoute=(t,m,x,z,y=.07,i=0)=>{m.position.set(x,y,z);S.add(m);const a={t,m,x,z,i,id:u.id,age:d,vie:26,de:o};actifs.push(a);return a};
  if(c==='huile'){const[x,z]=der(4.6),m=new THREE.Mesh(gFlaque,mFlaque);m.receiveShadow=true;m.rotation.y=x;ajoute('huile',m,x,z,.1)}
  if(c==='cones')[-2,0,2].forEach((l,i)=>{if(u.pris&&u.pris.includes(i))return;const[x,z]=der(4.8);ajoute('cone',PROTO.cone.clone(),x+p.tz*l,z-p.tx*l,.07,i).m.scale.setScalar(1.5)});
- if(c==='pneu'){const a=ajoute('pneu',PROTO.pneu.clone(),u.x,u.z);a.v=max(u.v,20)+34;a.s=u.tot+(3.4+a.v*d)/PAS;a.lat=u.lat;a.vie=5;a.m.scale.setScalar(1.25)}
+ if(c==='pneu'){const a=ajoute('pneu',PROTO.pneu.clone(),u.x,u.z);a.v=max(u.v,20)+27;a.s=u.tot+(3.4+a.v*d)/PAS;a.lat=u.lat;a.vie=5;a.m.scale.setScalar(1.25)}
  if(c==='fusee')o.fusee=max(.1,2.3-d);if(c==='champ')o.champ=max(.1,8-d);
  if(c==='klaxon'){onde.position.set(u.x,1,u.z);ondeT=.001;if(!net)for(const q of toutes)if(q!==o&&hypot(q.x-o.x,q.z-o.z)<26)toucher(q,o)}
  if(o.moi||hypot(u.x-moi.x,u.z-moi.z)<40){if(c==='klaxon'){bip(220,.8,.4);bip(277,.8,.4)}else bip(c==='fusee'?140:c==='champ'?620:300,.3,.3)}}
@@ -436,13 +436,13 @@ function demarrer(){audio();for(const k in T)T[k]=0;grille();etat='depart';dec=3
 let avant='course';function pauser(){if(net){if(etat==='menu'||etat==='fin')return;$('pause').hidden=!$('pause').hidden;return}if(etat==='course'||etat==='depart'){avant=etat;etat='pause';$('pause').hidden=false;$('brep').focus()}else if(etat==='pause'){etat=avant;$('pause').hidden=true;audio();cv.focus({preventScroll:true})}}
 function son(){muet=!muet;ecrire('muet',muet);if(A)A.out.gain.value=muet?0:.5;$('bson').textContent='Son : '+(muet?'non':'oui')}
 function replacer(){const p=P[moi.idx];Object.assign(moi,{x:p.x,z:p.z,h:p.h,vx:0,vz:0});der=[null,null]}
-function pilote(){const v=hypot(moi.vx,moi.vz),p=pt(moi.idx+floor((9+v*.42)/PAS)),d=wrap(Math.atan2(p.x-moi.x,p.z-moi.z)-moi.h);let k=0;for(let i=0;i<v*1.1/PAS;i+=3)k=max(k,abs(pt(moi.idx+i).k));return{st:clamp(d*3.2,-1,1),a:v<Math.sqrt(62/max(k,.004))?1:0,f:v>Math.sqrt(80/max(k,.004))?1:0}}
+function pilote(){const v=hypot(moi.vx,moi.vz),p=pt(moi.idx+floor((9+v*.42)/PAS)),d=wrap(Math.atan2(p.x-moi.x,p.z-moi.z)-moi.h);let k=0;for(let i=0;i<v*1.1/PAS;i+=3)k=max(k,abs(pt(moi.idx+i).k));return{st:clamp(d*3.2,-1,1),a:v<Math.sqrt(36/max(k,.004))?1:0,f:v>Math.sqrt(46/max(k,.004))?1:0}}
 function physique(dt){
  let st=(T.g?1:0)-(T.d?1:0),a=T.a||(doigt&&!T.f)?1:0,f=T.f?1:0,dr=!!T.r,tb=!!T.t&&charge>0&&!f;
  if(auto){({st,a,f}=pilote());dr=tb=false}if(moi.toupie>0){st=a=0;tb=dr=false}const fus=moi.fusee>0;
- moi.st=(moi.st||0)+(st-(moi.st||0))*min(1,dt*11);st=moi.st;
+ moi.st=(moi.st||0)+(st-(moi.st||0))*min(1,dt*R.douceur);st=moi.st;
  const sh=sin(moi.h),ch=cos(moi.h);let vf=moi.vx*sh+moi.vz*ch,vl=moi.vx*ch-moi.vz*sh;
- const herbe=abs(moi.lat)>W+1.3,vm=(fus?88:tb?R.turbo:R.vmax)*(herbe&&!fus?.55:1),glisse=dr&&vf>14;
+ const herbe=abs(moi.lat)>W+1.3,vm=(fus?R.fusee:tb?R.turbo:R.vmax)*(herbe&&!fus?.55:1),glisse=dr&&vf>11;
  if(a||tb||fus)vf+=(vf<vm?R.accel*(fus?2.8:tb?2:1)*(1-.75*vf/vm):-(vf-vm)*1.6)*dt;
  if(f)vf=vf>0?max(0,vf-R.frein*dt):max(-13,vf-15*dt);
  if(!a&&!f&&!tb&&!fus)vf-=vf*.45*dt;if(herbe&&vf>vm)vf-=(vf-vm)*2.5*dt;
@@ -450,7 +450,7 @@ function physique(dt){
  const sf=clamp(vf/13,-1,1)*(1-.26*clamp(vf/R.turbo,0,1));moi.h=wrap(moi.h+st*(glisse?R.braquageDrift:R.braquage)*sf*dt);
  // la vitesse garde sa direction pendant que la caisse tourne : c'est ce qui crée le drift
  moi.vx=vf*sh+vl*ch;moi.vz=vf*ch-vl*sh;moi.x+=moi.vx*dt;moi.z+=moi.vz*dt;moi.v=vf;
- const der=glisse&&abs(vl)>3.5&&!herbe;if(der)charge=min(1,charge+dt*(.16+abs(vl)*.022));if(tb)charge=max(0,charge-dt*.42);
+ const der=glisse&&abs(vl)>2.7&&!herbe;if(der)charge=min(1,charge+dt*(.16+abs(vl)*.022));if(tb)charge=max(0,charge-dt*.42);
  moi.derape=glisse&&abs(vl)>2.5||f&&vf>18;moi.tb=tb;moi.vl=vl;moi.herbe=herbe&&vf>8;
  // position sur le circuit
  let bi=0,bd=1e9;for(let k=-8;k<=12;k++){const p=pt(moi.idx+k),d=(p.x-moi.x)**2+(p.z-moi.z)**2;if(d<bd){bd=d;bi=k}}
@@ -460,7 +460,7 @@ function physique(dt){
 }
 function rivaux(dt){let ref=moi.tot;if(net){const l=toutes.filter(o=>!o.bot);ref=l.reduce((a,o)=>a+o.tot,0)/l.length}for(const o of ia){
   if(net&&!o.pilote)distant(o,dt);else{let k=0;for(let d=0;d<o.v*.95/PAS;d+=3)k=max(k,abs(pt(o.s+d).k));
-  const ela=1+clamp((ref-o.tot)/N*.4,-.1,.09),vt=min((52+o.i*1.3)*ela,Math.sqrt((43+o.i*3)/max(k,.004))*ela)*(o.fini?.7:1)*(o.toupie>0?.12:o.fusee>0?1.35:1);
+  const ela=1+clamp((ref-o.tot)/N*.4,-.1,.09),vt=min((39.5+o.i)*ela,Math.sqrt((25+o.i*1.7)/max(k,.004))*ela)*(o.fini?.7:1)*(o.toupie>0?.12:o.fusee>0?1.35:1);
   o.v+=clamp(vt-o.v,-42*dt,(o.fusee>0?40:18)*dt);o.s+=o.v*dt/PAS;o.tot=o.s;
   let but=clamp(-pt(o.s+14).k*0+pt(o.s+10).k*170,-4.6,4.6)*.75+[-1.9,0,1.9][o.i]*sin(horloge*.35+o.i*2);
   for(const q of toutes)if(q!==o){const e=(q.tot-o.tot)*PAS;if(e>0&&e<13&&abs(q.lat-o.lat)<2.7)but=q.lat+(q.lat>0?-3.6:3.6)}
