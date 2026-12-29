@@ -1770,7 +1770,7 @@ var U = {
     onUi() { },
     rules: `
 <p><b>But :</b> finir premier. Jusqu'à 4 pickups, et des rivaux automatiques prennent les places vides.</p>
-<p><b>Au téléphone :</b> le pickup accélère tout seul. Dirige à gauche, drifte à droite pour remplir le turbo.</p>
+<p><b>Au téléphone :</b> dirige à gauche, gaz et frein à droite. Le drift remplit le turbo. Tu peux passer l'accélérateur en automatique au garage ou dans le menu.</p>
 <p><b>Au clavier :</b> flèches pour conduire, Espace pour drifter, Maj pour le turbo, E pour l'objet, R pour te remettre en piste.</p>
 <p><b>Caisses mystères :</b> l'objet gagné se pose dans ta benne. 🛞 Pneu fou, 🛢️ baril d'huile, cônes, 🚀 réacteur, 🛡️ champ de force ou 📯 klaxon géant.</p>
 <p><b>Quatre circuits :</b> Baie du Soleil, Canyon Rouge, Col Blanc (ça glisse !) et Port de Nuit.</p>

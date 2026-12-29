@@ -32,8 +32,9 @@ b,h1,h2{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-wei
 #tactile button{position:absolute;pointer-events:auto;width:78px;height:78px;border-radius:50%;background:#f5f3eed0;color:var(--ink);text-shadow:none;font-size:16px;font-weight:900}
 #tactile button.on{background:var(--sun)}
 #tactile svg{width:34px;height:34px;display:block;margin:auto}
-#tg{left:14px;bottom:96px}#td{left:104px;bottom:96px}#tr{right:14px;bottom:130px;width:92px!important;height:92px!important}#tt{right:112px;bottom:96px}
-@media(max-height:480px){#tg,#td{bottom:20px}#tr{bottom:34px}#tt{bottom:16px}#carte{width:84px;height:84px;top:96px}}
+#tg{left:14px;bottom:96px}#td{left:104px;bottom:96px}#ta{right:12px;bottom:92px;width:98px!important;height:98px!important;font-size:20px!important}#tf{right:118px;bottom:92px}#tr{right:12px;bottom:200px}#tt{right:100px;bottom:182px}#tactile.auto #ta{display:none}#tactile.auto #tf{right:12px;bottom:96px}#tactile.auto #tr{right:100px;bottom:96px}#tactile.auto #tt{right:12px;bottom:184px}
+.lien{background:none;text-decoration:underline;text-underline-offset:3px;min-height:44px;font-size:15px;width:100%}
+@media(max-height:480px){#tg,#td{bottom:20px}#ta{bottom:14px}#tf{bottom:14px}#tr{bottom:120px}#tt{bottom:102px}#tactile.auto #tf,#tactile.auto #tr{bottom:16px}#tactile.auto #tt{bottom:104px}#carte{width:84px;height:84px;top:96px}#obj{top:12px!important;right:220px!important;width:74px!important}}
 </style>
 <div aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 55%,#0006)"></div>
 <div id="vitesse" aria-hidden="true"></div>
@@ -47,7 +48,7 @@ b,h1,h2{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-wei
  <div id="tactile" hidden>
   <button id="tg" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M17 3 5 12l12 9z" fill="currentColor"/></svg></button>
   <button id="td" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M7 3l12 9-12 9z" fill="currentColor"/></svg></button>
-  <button id="tr">Drift</button><button id="tt">Turbo</button>
+  <button id="ta">Gaz</button><button id="tf">Frein</button><button id="tr">Drift</button><button id="tt">Turbo</button>
  </div>
 </div>
 
@@ -70,13 +71,15 @@ b,h1,h2{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-wei
 #teintes button:disabled{opacity:.18;cursor:default}.reseau #teintes{gap:7px}.reseau #teintes button{width:44px;height:auto;aspect-ratio:1;border-width:3px;flex:0 1 44px}
 #fin,#pause{justify-content:center}
 @media(min-aspect-ratio:1/1){.ecran h1 br{display:none}.ecran h1{font-size:clamp(44px,13vh,104px)}#menu{padding-block:20px}}
+.ecran{touch-action:pan-y}.ecran button{touch-action:manipulation}
+@media(max-height:480px){.ecran{padding:8px 16px!important;justify-content:center;gap:4px}.ecran h1{font-size:34px!important}.ecran h2{font-size:28px;margin:0 0 4px}.plaque{width:min(600px,100%);padding:10px 14px}.plaque p{margin:0 0 6px}#aide,.plaque p:empty{display:none}.go{min-height:46px;font-size:22px}#circuits,#teintes,#salon{margin-bottom:8px}#circuits canvas{height:52px;object-fit:contain}#circuits span{min-height:26px}#teintes button,.reseau #teintes button{width:40px;height:40px;flex:none}#pause .plaque{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}#pause h2{grid-column:1/-1;margin:0}#fin li{padding:2px 12px}#fin ol{margin-bottom:6px}#bsal{margin-top:6px!important}}
 </style>
 <div id="menu" class="ecran"><h1>Virage <br>Soleil</h1>
  <div class="plaque"><div id="circuits" role="group" aria-label="Circuit"></div><div id="teintes" role="group" aria-label="Couleur de la voiture"></div>
  <p id="aide">Flèches : conduire. Espace : drift. Maj : turbo. E : objet.</p>
  <div id="salon"></div>
- <button class="go" id="bgo" disabled>Chargement…</button></div></div>
-<div id="pause" class="ecran" hidden><div class="plaque"><h2>Pause</h2><button class="go" id="brep">Reprendre</button><p></p><button class="go" id="bpis" style="background:var(--ink);box-shadow:0 3px 0 #000">Me remettre en piste</button><p></p><button class="go" id="brec" style="background:var(--sea);box-shadow:0 3px 0 #123f52">Recommencer</button><p></p><button class="go" id="bmen" style="background:var(--ink);box-shadow:none">Changer de circuit</button></div></div>
+ <button class="lien" id="bgaz" hidden></button><button class="go" id="bgo" disabled>Chargement…</button></div></div>
+<div id="pause" class="ecran" hidden><div class="plaque"><h2>Pause</h2><button class="go" id="brep">Reprendre</button><button class="lien" id="bgaz2" hidden></button><p></p><button class="go" id="bpis" style="background:var(--ink);box-shadow:0 3px 0 #000">Me remettre en piste</button><p></p><button class="go" id="brec" style="background:var(--sea);box-shadow:0 3px 0 #123f52">Recommencer</button><p></p><button class="go" id="bmen" style="background:var(--ink);box-shadow:none">Changer de circuit</button></div></div>
 <div id="fin" class="ecran" hidden><div class="plaque"><h2 id="ftitre"></h2><p id="fdet"></p><ol id="fliste"></ol><p id="attente"></p><button class="go" id="brej">Rejouer</button><button class="go" id="bsal" hidden style="background:var(--ink);box-shadow:none;margin-top:10px">Changer de jeu</button></div></div>
 
 <script src="/three.min.js"></script>
@@ -423,8 +426,13 @@ function sonner(v,gliss,tb){if(!A)return;const t=A.c.currentTime,on=etat==='cour
 const T={},K={ArrowLeft:'g',KeyA:'g',ArrowRight:'d',KeyD:'d',ArrowUp:'a',KeyW:'a',ArrowDown:'f',KeyS:'f',Space:'r',ShiftLeft:'t',ShiftRight:'t'};
 let doigt=matchMedia('(pointer:coarse)').matches;
 addEventListener('keydown',e=>{const k=K[e.code];if(k&&etat!=='menu'&&etat!=='fin'&&etat!=='pause'){T[k]=1;doigt=false;$('tactile').hidden=true;e.preventDefault()}if(e.repeat)return;if(e.code==='Escape'||e.code==='KeyP')pauser();if(e.code==='KeyR'&&etat==='course')replacer();if(e.code==='KeyM')son();if((e.code==='KeyE'||e.code==='Enter')&&etat==='course')utiliser(moi)});
-addEventListener('keyup',e=>{const k=K[e.code];if(k)T[k]=0});addEventListener('blur',()=>{for(const k in T)T[k]=0});
-for(const[i,k]of[['tg','g'],['td','d'],['tr','r'],['tt','t']]){const b=$(i),f=v=>e=>{e.preventDefault();T[k]=v;b.classList.toggle('on',!!v)};b.addEventListener('pointerdown',e=>{f(1)(e);try{b.setPointerCapture(e.pointerId)}catch{}});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,f(0))}
+addEventListener('keyup',e=>{const k=K[e.code];if(k)T[k]=0});addEventListener('blur',()=>{doigts.clear();for(const k in T)T[k]=0});
+// au doigt : chaque doigt tient un bouton, et peut glisser d'un bouton à l'autre sans se lever
+const TOUCHES={tg:'g',td:'d',ta:'a',tf:'f',tr:'r',tt:'t'},doigts=new Map(),toucheMaj=()=>{const l=[...doigts.values()];for(const i in TOUCHES){const on=l.includes(i);T[TOUCHES[i]]=on?1:0;$(i).classList.toggle('on',on)}};
+$('tactile').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();doigts.set(e.pointerId,b.id);toucheMaj()});
+addEventListener('pointermove',e=>{if(!doigts.has(e.pointerId))return;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('#tactile button');if(b&&b.id!==doigts.get(e.pointerId)){doigts.set(e.pointerId,b.id);toucheMaj()}});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(doigts.delete(e.pointerId))toucheMaj()});
+let gazAuto=lire('gaz',false);function gaz(){$('tactile').classList.toggle('auto',gazAuto);for(const i of['bgaz','bgaz2']){$(i).hidden=!doigt;$(i).textContent='Accélérateur : '+(gazAuto?'automatique':'manuel')}}for(const i of['bgaz','bgaz2'])$(i).onclick=()=>{gazAuto=!gazAuto;ecrire('gaz',gazAuto);gaz()};gaz();
 addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- Course ---------- */
@@ -438,7 +446,7 @@ function son(){muet=!muet;ecrire('muet',muet);if(A)A.out.gain.value=muet?0:.5;$(
 function replacer(){const p=P[moi.idx];Object.assign(moi,{x:p.x,z:p.z,h:p.h,vx:0,vz:0});der=[null,null]}
 function pilote(){const v=hypot(moi.vx,moi.vz),p=pt(moi.idx+floor((9+v*.42)/PAS)),d=wrap(Math.atan2(p.x-moi.x,p.z-moi.z)-moi.h);let k=0;for(let i=0;i<v*1.1/PAS;i+=3)k=max(k,abs(pt(moi.idx+i).k));return{st:clamp(d*3.2,-1,1),a:v<Math.sqrt(36/max(k,.004))?1:0,f:v>Math.sqrt(46/max(k,.004))?1:0}}
 function physique(dt){
- let st=(T.g?1:0)-(T.d?1:0),a=T.a||(doigt&&!T.f)?1:0,f=T.f?1:0,dr=!!T.r,tb=!!T.t&&charge>0&&!f;
+ let st=(T.g?1:0)-(T.d?1:0),a=T.a||doigt&&!T.f&&(gazAuto||T.r||T.t)?1:0,f=T.f?1:0,dr=!!T.r,tb=!!T.t&&charge>0&&!f;
  if(auto){({st,a,f}=pilote());dr=tb=false}if(moi.toupie>0){st=a=0;tb=dr=false}const fus=moi.fusee>0;
  moi.st=(moi.st||0)+(st-(moi.st||0))*min(1,dt*R.douceur);st=moi.st;
  const sh=sin(moi.h),ch=cos(moi.h);let vf=moi.vx*sh+moi.vz*ch,vl=moi.vx*ch-moi.vz*sh;
@@ -553,7 +561,7 @@ function image(ms){requestAnimationFrame(image);const dt=min(.1,(ms-prec)/1000||
 /* ---------- Menus ---------- */
 const noms=['Rouge','Jaune','Bleu','Noir','Blanc','Orange','Vert','Argent'];
 $('teintes').append(...TEINTES.slice(0,net?8:5).map((c,i)=>{const b=document.createElement('button');b.id='teinte'+i;b.style.background='#'+c.toString(16).padStart(6,'0');b.setAttribute('aria-label',noms[i]);b.setAttribute('aria-pressed',i===teinte);b.onclick=()=>{ecrire('teinte',i);if(net){dis({g:{k:'teinte',c:i}});return}teinte=i;moi.m.c=c;moi.m.pe.color.copy(C(c));for(const x of $('teintes').children)x.setAttribute('aria-pressed',x===b)};return b}));
-if(doigt)$('aide').innerHTML="Drifte pour remplir le turbo. Touche l’objet gagné pour l’utiliser.";
+if(doigt)$('aide').innerHTML="Gaz et frein à droite. Drifte pour remplir le turbo.";
 $('bson').textContent='Son : '+(muet?'non':'oui');$('bson').onclick=()=>{son();cv.focus()};$('bpause').onclick=pauser;$('brep').onclick=pauser;$('bpis').onclick=()=>{replacer();pauser()};for(const b of['bgo','brec','brej'])$(b).onclick=demarrer;
 if(net){$('bgo').onclick=()=>{audio();dis({g:{k:'pret'}})};$('brej').onclick=()=>dis({a:{k:'again'}});$('bsal').onclick=()=>dis({a:{k:'lobby'}});$('brec').textContent='Quitter la table';$('brec').onclick=()=>dis({quitter:1});$('bpause').textContent='Menu';$('pause').querySelector('h2').textContent='Menu'}
 document.addEventListener('visibilitychange',()=>{if(!net&&document.hidden&&(etat==='course'||etat==='depart'))pauser()});
