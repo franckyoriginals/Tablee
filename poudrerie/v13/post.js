@@ -26,7 +26,7 @@ export class Air {
       c+=(c*5.5+vec3(.02))*vec3(1.,.64,.33)*texture2D(tA,u).z*step(.02,nuit);
       vec3 d=normalize((W*vec4(p,0.)).xyz); float s=max(dot(d,sun),0.), dist=min(z,2600.), h=exp(-max(d.y,0.)*5.); float f=1.-exp(-dist*.00085); c+=(sunC*(pow(s,6.)*.36+pow(s,28.)*.4)*(1.-ov*.8)+brume*.05)*f*h*mix(1.,.45,far); gl_FragColor=vec4(c,1.); }`, { ...D, px: v(new THREE.Vector2()), tC: v(null), tA: v(this.b.texture), W: v(cam.matrixWorld), sun: sky.u.sun, sunC: sky.u.sunC, brume: sky.u.hor, useA: v(1), dof: v(0), foc: v(3), ov: v(0), nuit: v(0) }); this.mF = FINAL(); this.finale = this.mF.uniforms;
   }
-  lampes(L, x, z, nuit) { this.mC.uniforms.nuit.value = this.mA.uniforms.nuit.value = nuit; if (nuit < .02) return; const N = []; for (const l of L) { const d = (l.x - x) ** 2 + (l.z - z) ** 2; if (d < 19000) N.push([d, l]); } N.sort((a, b) => a[0] - b[0]); this.mA.uniforms.lp.value.forEach((v, i) => N[i] ? v.copy(N[i][1]) : v.set(0, -999, 0)); }
+  lampes(L, x, z, nuit, plus) { this.mC.uniforms.nuit.value = this.mA.uniforms.nuit.value = nuit; if (nuit < .02) return; const N = []; for (const l of L) { const d = (l.x - x) ** 2 + (l.z - z) ** 2; if (d < 19000) N.push([d, l]); } N.sort((a, b) => a[0] - b[0]); if (plus) N.unshift([0, plus]); this.mA.uniforms.lp.value.forEach((v, i) => N[i] ? v.copy(N[i][1]) : v.set(0, -999, 0)); }
   setPixelRatio(k) { this.k = k; }
   setSize(w, h) { w = Math.floor(w * this.k); h = Math.floor(h * this.k); this.sc.setSize(w, h); this.mid.setSize(w, h); this.a.setSize(Math.ceil(w / 2), Math.ceil(h / 2)); this.b.setSize(Math.ceil(w / 2), Math.ceil(h / 2)); this.lueur.setSize(w / 2, h / 2); this.finale.px.value.set(1 / w, 1 / h); }
   render() {
