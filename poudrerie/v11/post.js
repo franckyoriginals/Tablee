@@ -4,8 +4,8 @@ import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 const VS = 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', DP = `uniform sampler2D tD; uniform mat4 Pi; vec3 pos(vec2 q){ float z=texture2D(tD,q).x; vec4 p=Pi*vec4(q*2.-1.,z*2.-1.,1.); return p.xyz/p.w; }`;
 const mat = (fragmentShader, uniforms) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader, uniforms, depthTest: false, depthWrite: false });
 export class Air extends Pass {
-  constructor(cam, sky) {
-    super(); this.cam = cam; this.sky = sky; this.dof = 0; this.focus = 3; this.ao = true; this.quad = new FullScreenQuad(); const T = () => new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, format: THREE.RGFormat, type: THREE.HalfFloatType }); this.a = T(); this.b = T(); const v = x => ({ value: x }), D = { tD: v(null), Pi: v(new THREE.Matrix4()), px: v(new THREE.Vector2()) };
+  constructor(cam, sky, scene) {
+    super(); this.scene = scene; this.needsSwap = true; this.sc = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); this.sc.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); this.cam = cam; this.sky = sky; this.dof = 0; this.focus = 3; this.ao = true; this.quad = new FullScreenQuad(); const T = () => new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, format: THREE.RGFormat, type: THREE.HalfFloatType }); this.a = T(); this.b = T(); const v = x => ({ value: x }), D = { tD: v(null), Pi: v(new THREE.Matrix4()), px: v(new THREE.Vector2()) };
     // occlusion ambiante : spirale de 14 points autour de chaque pixel, à deux échelles
     this.mA = mat(`varying vec2 u; ${DP} uniform vec2 px; uniform float k; void main(){ vec3 p=pos(u); float z=-p.z; if(z>150.){ gl_FragColor=vec4(1.,z,0.,1.); return; }
       vec3 xr=pos(u+vec2(px.x,0.))-p, xl=p-pos(u-vec2(px.x,0.)), yr=pos(u+vec2(0.,px.y))-p, yl=p-pos(u-vec2(0.,px.y)); vec3 n=normalize(cross(abs(xr.z)<abs(xl.z)?xr:xl,abs(yr.z)<abs(yl.z)?yr:yl)); float r0=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832, o=0., R=mix(.75,2.4,smoothstep(4.,45.,z)), s=min(k*R/z,.22);
@@ -19,8 +19,9 @@ export class Air extends Pass {
       vec3 d=normalize((W*vec4(p,0.)).xyz); float s=max(dot(d,sun),0.), dist=min(z,2600.), h=exp(-max(d.y,0.)*5.); float f=1.-exp(-dist*.00085); c+=(sunC*(pow(s,6.)*.36+pow(s,28.)*.4)*(1.-ov*.8)+brume*.05)*f*h*mix(1.,.45,far); gl_FragColor=vec4(c,1.); }`, { ...D, tC: v(null), tA: v(this.b.texture), W: v(cam.matrixWorld), sun: sky.u.sun, sunC: sky.u.sunC, brume: sky.u.hor, useA: v(1), dof: v(0), foc: v(3), ov: v(0), nuit: v(0), lp: v(Array.from({ length: 20 }, () => new THREE.Vector3(0, -999, 0))) });
   }
   lampes(L, x, z, nuit) { this.mC.uniforms.nuit.value = nuit; if (nuit < .02) return; const N = []; for (const l of L) { const d = (l.x - x) ** 2 + (l.z - z) ** 2; if (d < 19000) N.push([d, l]); } N.sort((a, b) => a[0] - b[0]); this.mC.uniforms.lp.value.forEach((v, i) => N[i] ? v.copy(N[i][1]) : v.set(0, -999, 0)); }
-  setSize(w, h) { this.w = w; this.h = h; const a = Math.ceil(w / 2), b = Math.ceil(h / 2); this.a.setSize(a, b); this.b.setSize(a, b); }
-  render(R, W, B) {
+  setSize(w, h) { this.w = w; this.h = h; this.sc.setSize(w, h); const a = Math.ceil(w / 2), b = Math.ceil(h / 2); this.a.setSize(a, b); this.b.setSize(a, b); }
+  render(R, W) {
+    const B = this.sc; R.setRenderTarget(B); R.render(this.scene, this.cam);
     const D = this.mA.uniforms; D.tD.value = B.depthTexture; D.Pi.value.copy(this.cam.projectionMatrixInverse); D.k.value = .5 / Math.tan(this.cam.fov * Math.PI / 360); const C = this.mC.uniforms, go = (m, t) => { this.quad.material = m; R.setRenderTarget(t); this.quad.render(R); };
     if (this.ao) { D.px.value.set(1 / this.a.width, 1 / this.a.height); go(this.mA, this.a); go(this.mB, this.b); } C.useA.value = +this.ao; C.tC.value = B.texture; C.dof.value = this.dof; C.foc.value = this.focus; C.ov.value = Math.max(0, this.sky.cover - .4) * 1.8; go(this.mC, this.renderToScreen ? null : W);
   }

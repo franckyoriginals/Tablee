@@ -43,15 +43,22 @@ async function boot() {
   await step('Téléchargement de Montréal', 18); await World.loadCity(); initPlaces(); await step('Construction de 13 000 immeubles', 35); W = await World.buildWorld(scene, tick);
   apt = buildHome(scene); buildRooms(scene); await step('Les habitants enfilent leur manteau', 62); await Promise.all([loadPeople(), loadAutos(), loadHeli()]); fleet = new Fleet(scene, W.glowT); crowd = new Crowd(scene); fxp = makeParticles(); marks = makeMarks(); makeMarker(); makeBlobs(); listNear(true); populate();
   await step('Impression de la carte', 78); mapImg = World.drawMap(); initAir();
-  { const t = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); t.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); comp = new EffectComposer(R, t); comp.renderTarget2.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); } comp.addPass(new RenderPass(scene, cam)); air = new Air(cam, sky); comp.addPass(air); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .3, .6, 1.1); comp.addPass(bloom); comp.addPass(new OutputPass()); comp.addPass(grade = new ShaderPass(GRADE));
+  comp = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false })); air = new Air(cam, sky, scene); comp.addPass(air); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .3, .6, 1.1); comp.addPass(bloom); comp.addPass(new OutputPass()); comp.addPass(grade = new ShaderPass(GRADE));
   load(); bindInput(); dress(); bring(...G.spawnOwn); setQuality(G.quality); resize(); addEventListener('resize', resize);
   await step('Première neige', 92); W.near(pl.p.x, pl.p.z); W.signals(0); frame(1 / 60); $('load').hidden = true; $('title').hidden = false; $('go').focus();
   if (!window.__manual) requestAnimationFrame(loop);
 }
 function resize() { const w = innerWidth, h = innerHeight; R.setPixelRatio(ratio); R.setSize(w, h, false); comp.setPixelRatio(ratio); comp.setSize(w, h); grade.uniforms.px.value.set(1 / (w * ratio), 1 / (h * ratio)); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-let air, grade, ratio = 1, level = 2, slow = 0, fast = 0;
-function setQuality(q) { G.quality = q; level = { haute: 3, moyenne: 1, basse: 0, auto: matchMedia('(pointer:coarse)').matches ? 1 : 2 }[q]; applyLevel(); }
-function applyLevel() { ratio = Math.min(devicePixelRatio || 1, [.7, 1, 1.25, 2][level]); air.ao = level > 0; const s = [1024, 2048, 4096, 4096][level], sh = sky.sun.shadow; if (sh.mapSize.x !== s) { sh.mapSize.set(s, s); sh.map?.dispose(); sh.map = null; } sky.setShadow([55, 65, 80, 95][level]); if (comp) resize(); }
+let air, grade, ratio = 1, level = 2;
+function setQuality(q) { G.quality = q; level = { haute: 3, moyenne: 1, basse: 0, auto: matchMedia('(pointer:coarse)').matches ? 1 : 2 }[q]; ech = 1; Object.assign(rg, { t: 0, n: 0, lent: 0, bon: 0, plafond: 1, w: 5 }); applyLevel(); }
+// Réglage automatique : on ajuste d'abord la finesse de l'image, les effets ne tombent qu'en dernier recours.
+let ech = 1; const rg = { t: 0, n: 0, lent: 0, bon: 0, plafond: 1, w: 5 };
+function regle(raw) {
+  if (G.quality !== 'auto' || G.paused || document.hidden || raw > .12) return; if (rg.w > 0) { rg.w -= raw; return; } rg.t += raw; if (++rg.n < 45) return; const m = rg.t / rg.n; rg.t = rg.n = 0;
+  if (m > .0205) { rg.bon = 0; if (++rg.lent < 2) return; rg.lent = 0; rg.plafond = Math.max(.6, ech * .97); if (ech > .62) ech = Math.max(.6, ech * clamp(Math.sqrt(.0172 / m), .75, .94)); else if (m > .031 && level > 0) { level--; ech = .85; } else return; rg.w = .6; applyLevel(); }
+  else { rg.lent = 0; if (m < .0178 && ++rg.bon > 6 && ech < rg.plafond - .02) { rg.bon = 0; ech = Math.min(rg.plafond, ech * 1.07); rg.w = .6; applyLevel(); } else if (rg.bon > 60) { rg.bon = 0; rg.plafond = Math.min(1, rg.plafond + .06); } }
+}
+function applyLevel() { ratio = Math.min(devicePixelRatio || 1, [.7, 1, 1.25, 2][level]) * ech; air.ao = level > 0; const s = [1024, 2048, 4096, 4096][level], sh = sky.sun.shadow; if (sh.mapSize.x !== s) { sh.mapSize.set(s, s); sh.map?.dispose(); sh.map = null; } sky.setShadow([55, 65, 80, 95][level]); if (comp) resize(); }
 
 /* ==================== Peuplement et circulation ==================== */
 const TYPES = ['berline', 'berline', 'citadine', 'citadine', 'suv', 'suv', 'suv', 'fourgon', 'pickup', 'taxi', 'coupe', 'gts', 'muscle', 'sport', 'autobus'];
@@ -532,10 +539,11 @@ function frame(dt) {
 let last = 0;
 function loop(t) {
   requestAnimationFrame(loop); const raw = (t - last) / 1000 || .016; last = t; frame(Math.min(.06, raw));
-  // réglage automatique : baisse la qualité si l'affichage peine
-  if (G.quality === 'auto' && raw < .5 && !G.paused) { slow = raw > .029 ? slow + raw : Math.max(0, slow - raw * .5); fast = raw < .0125 ? fast + raw : 0; if (slow > 3 && level > 0) { level--; slow = 0; fast = -60; applyLevel(); } else if (fast > 25 && level < 3 && !coarse) { level++; fast = 0; applyLevel(); } }
+  regle(raw);
 }
 addEventListener('pagehide', () => W && save()); setInterval(() => G.on && !G.paused && save(), 20000);
 const start = d => { window.__hot = d && d.money !== undefined ? d : null; boot().catch(e => { console.error(e); $('loadt').textContent = 'Le jeu n’a pas pu démarrer : ce navigateur ou cet appareil n’a pas la 3D (WebGL 2) activée.'; }); };
 const hot = window.claude?.hot; hot?.snapshot?.(state); hot?.ready ? hot.ready(start) : start(hot?.data);
 if (window.__manual) window.__W = World, window.__g = { get lift() { return lift; }, helis, get gh() { return gh; }, pads, tire, boom, thugs, embarque, camera, fadeStep, snap, goIn, goOut, play, next, retry, findDoor, W: () => W, cops, get blocus() { return blocus; }, actor, listMissions, stage, Q, clean, G, pl, cy, hit, run, frame, tp, call, PLACES, DO, board, get ent() { return G.ent; }, drawBig, goHome, leaveHome, summon, HOMEP, get apt() { return apt; }, sim, focus, enter, begin, addHeat, MISSIONS, use, bigMap, pause, get fleet() { return fleet; }, get crowd() { return crowd; }, get sky() { return sky; }, get R() { return R; }, get cam() { return cam; }, get scene() { return scene; } };
+
+if (location.search.includes('mesure')) window.__m = { R, get air() { return air; }, get comp() { return comp; }, get sky() { return sky; }, scene, cam, G, fleet: () => fleet, etat: () => ({ level, ech, ratio, ...rg }), fixe(l, r) { G.quality = 'fixe'; level = l; applyLevel(); ratio = r; resize(); }, banc(n = 12) { const gl = R.getContext(), px = new Uint8Array(4); const un = () => { if (level < 1) R.render(scene, cam); else comp.render(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; un(); const t = performance.now(); for (let i = 0; i < n; i++) un(); return +((performance.now() - t) / n).toFixed(2); } };
