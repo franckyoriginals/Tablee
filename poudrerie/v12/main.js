@@ -1,10 +1,5 @@
 // Poudrerie : boucle de jeu, circulation, Garde, missions, caméra et interface.
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clamp, lerp, damp, wrapA, smooth } from './util.js';
 import * as World from './world.js';
 import { Sky } from './sky.js';
@@ -14,7 +9,7 @@ import { Crowd, loadPeople } from './people.js';
 import { Audio, STATIONS } from './audio.js';
 import { buildHome, HOME, OUTFITS } from './home.js';
 import { buildRooms, ROOMS, KIND } from './rooms.js';
-import { Air, GRADE } from './post.js';
+import { Air } from './post.js';
 import { SHOPS, TEXQ } from './facades.js';
 import { loadHeli, Helico, padMesh, voile } from './heli.js';
 import { ARMES, ORDRE, GILET } from './armes.js';
@@ -43,12 +38,12 @@ async function boot() {
   await step('Téléchargement de Montréal', 18); await World.loadCity(); initPlaces(); await step('Construction de 13 000 immeubles', 35); W = await World.buildWorld(scene, tick);
   apt = buildHome(scene); buildRooms(scene); await step('Les habitants enfilent leur manteau', 62); await Promise.all([loadPeople(), loadAutos(), loadHeli()]); fleet = new Fleet(scene, W.glowT); crowd = new Crowd(scene); fxp = makeParticles(); marks = makeMarks(); makeMarker(); makeBlobs(); listNear(true); populate();
   await step('Impression de la carte', 78); mapImg = World.drawMap(); initAir();
-  comp = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false })); air = new Air(cam, sky, scene); comp.addPass(air); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .3, .6, 1.1); comp.addPass(bloom); comp.addPass(new OutputPass()); comp.addPass(grade = new ShaderPass(GRADE));
+  comp = air = new Air(cam, sky, scene); air.R = R; bloom = air.lueur; grade = { uniforms: air.finale };
   load(); bindInput(); dress(); bring(...G.spawnOwn); setQuality(G.quality); resize(); addEventListener('resize', resize);
   await step('Première neige', 92); W.near(pl.p.x, pl.p.z); W.signals(0); frame(1 / 60); $('load').hidden = true; $('title').hidden = false; $('go').focus();
   if (!window.__manual) requestAnimationFrame(loop);
 }
-function resize() { const w = innerWidth, h = innerHeight; R.setPixelRatio(ratio); R.setSize(w, h, false); comp.setPixelRatio(ratio); comp.setSize(w, h); grade.uniforms.px.value.set(1 / (w * ratio), 1 / (h * ratio)); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; R.setPixelRatio(ratio); R.setSize(w, h, false); comp.setPixelRatio(ratio); comp.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 let air, grade, ratio = 1, level = 2;
 function setQuality(q) { G.quality = q; level = { haute: 3, moyenne: 1, basse: 0, auto: matchMedia('(pointer:coarse)').matches ? 1 : 2 }[q]; ech = 1; Object.assign(rg, { t: 0, n: 0, lent: 0, bon: 0, plafond: 1, w: 5 }); applyLevel(); }
 // Réglage automatique : on ajuste d'abord la finesse de l'image, les effets ne tombent qu'en dernier recours.
@@ -546,4 +541,4 @@ const start = d => { window.__hot = d && d.money !== undefined ? d : null; boot(
 const hot = window.claude?.hot; hot?.snapshot?.(state); hot?.ready ? hot.ready(start) : start(hot?.data);
 if (window.__manual) window.__W = World, window.__g = { get lift() { return lift; }, helis, get gh() { return gh; }, pads, tire, boom, thugs, embarque, camera, fadeStep, snap, goIn, goOut, play, next, retry, findDoor, W: () => W, cops, get blocus() { return blocus; }, actor, listMissions, stage, Q, clean, G, pl, cy, hit, run, frame, tp, call, PLACES, DO, board, get ent() { return G.ent; }, drawBig, goHome, leaveHome, summon, HOMEP, get apt() { return apt; }, sim, focus, enter, begin, addHeat, MISSIONS, use, bigMap, pause, get fleet() { return fleet; }, get crowd() { return crowd; }, get sky() { return sky; }, get R() { return R; }, get cam() { return cam; }, get scene() { return scene; } };
 
-if (location.search.includes('mesure')) window.__m = { R, get air() { return air; }, get comp() { return comp; }, get sky() { return sky; }, scene, cam, G, fleet: () => fleet, etat: () => ({ level, ech, ratio, ...rg }), fixe(l, r) { G.quality = 'fixe'; level = l; applyLevel(); ratio = r; resize(); }, banc(n = 12) { const gl = R.getContext(), px = new Uint8Array(4); const un = () => { if (level < 1) R.render(scene, cam); else comp.render(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; un(); const t = performance.now(); for (let i = 0; i < n; i++) un(); return +((performance.now() - t) / n).toFixed(2); } };
+if (location.search.includes('mesure')) window.__m = { get R() { return R; }, get air() { return air; }, get comp() { return comp; }, get sky() { return sky; }, get scene() { return scene; }, get cam() { return cam; }, G, fleet: () => fleet, World, crowd: () => crowd, pl, etat: () => ({ level, ech, ratio, ...rg }), fixe(l, r) { G.quality = 'fixe'; level = l; applyLevel(); ratio = r; resize(); }, banc(n = 12) { const gl = R.getContext(), px = new Uint8Array(4); const un = () => { if (level < 1) R.render(scene, cam); else comp.render(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; un(); const t = performance.now(); for (let i = 0; i < n; i++) un(); return +((performance.now() - t) / n).toFixed(2); } };
