@@ -88,6 +88,10 @@ footer{font-size:13px;text-align:center;font-weight:800}
 .tile.pick{cursor:pointer;transition:transform .1s}
 .tile.pick:hover{transform:translate(-2px,-2px);box-shadow:var(--pop-l)}
 .tile.sel{background:#fff1c9;box-shadow:var(--pop-l),0 0 0 4px var(--yellow)}
+.solo{display:block;width:100%;max-width:640px;background:var(--paper);color:var(--ink);text-decoration:none;border:var(--bw) solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--pop);transition:transform .1s}
+.solo:hover{transform:translate(-2px,-2px);box-shadow:var(--pop-l)} .solo:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.solo img{display:block;width:100%;aspect-ratio:16/8;object-fit:cover;border-bottom:var(--bw) solid var(--line);background:var(--cream2)}
+.solo span{display:flex;flex-direction:column;gap:6px;padding:14px} .solo .tn{font-size:26px} .solo small{color:var(--mute);font-weight:800;font-size:13px}
 .te{font-size:30px;position:relative;z-index:1} .tn{font-family:var(--title);font-size:21px;line-height:1.05;position:relative;z-index:1}
 .tt{color:var(--coffee);font-size:13px;line-height:1.35;flex:1;font-weight:600}
 .tm{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;align-items:center;font-weight:800}
@@ -518,6 +522,7 @@ function gameTiles(sel, clickable) {
       <div class="tm">${g.min}–${g.max} joueurs <button class="lnk" ${U.du({ app: 'rules', gid: id })}>Règles</button></div></div>`;
   }).join('') + '</div>';
 }
+const POUDRERIE = 'https://franckyoriginals.github.io/Tablee/poudrerie/';
 function renderHome() {
   const last = sget('tablee-last');
   const resume = last && Date.now() - last.t < 20 * 3600e3 ? `<button class="btn ghost" ${U.du({ app: 'rejoin' })}>↺ ${E(last.name ? 'Revenir : ' + last.name : 'Revenir à ma table')}</button>` : '';
@@ -538,6 +543,10 @@ function renderHome() {
     }).join('')}</div>
     <h2>Les jeux</h2>
     ${gameTiles(null, false)}
+    <h2>En solo</h2>
+    <a class="solo" href="${POUDRERIE}"><img src="${POUDRERIE}vignette.webp" alt="Une voiture rouge dans une rue enneigée du Vieux-Montréal" loading="lazy"><span>
+      <b class="tn">Poudrerie</b><i class="tt" style="font-style:normal">Montréal en plein hiver, en 3D : conduis, livre, sème la Garde et découvre qui vole la neige.</i>
+      <small>1 joueur · mieux sur ordinateur · gros chargement (50 Mo)</small></span></a>
   </div>`;
 }
 const NICKS = ['Ronde', 'Ikea', 'Bancale', 'Basse', 'de Chevet', 'à Repasser', 'de Multiplication', 'des Matières', 'Pliante', 'de Ping-Pong', 'du Fond', 'VIP', 'à Langer', 'en Formica', 'Collante', 'de Mixage', 'des Tricheurs', 'Qui Grince', 'de Camping', 'des Mauvais Perdants', 'Sans Pieds', 'Rase', 'd\'Opération', 'de Belle-Maman'];
